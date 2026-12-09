@@ -20,6 +20,13 @@ class User extends Authenticatable
         'role',
     ];
 
+    public function setRoleAttribute(string $value): void
+    {
+        $role = strtolower(trim($value));
+        $aliases = ['warga tel-u', 'warga tel u', 'warga telkom university', 'citizen'];
+        $this->attributes['role'] = in_array($role, $aliases, true) ? 'warga' : $role;
+    }
+
     protected $hidden = [
         'password',
         'remember_token',
@@ -30,6 +37,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'deleted_at' => 'datetime',
         ];
     }
 
@@ -57,9 +65,29 @@ class User extends Authenticatable
         return $this->hasMany(FieldAssignment::class, 'user_id');
     }
 
+    public function sosAlerts(): HasMany
+    {
+        return $this->hasMany(SOSAlert::class, 'user_id');
+    }
+
+    public function articles(): HasMany
+    {
+        return $this->hasMany(Article::class, 'user_id');
+    }
+
+    public function inventories(): HasMany
+    {
+        return $this->hasMany(Inventory::class, 'user_id');
+    }
+
     /**
      * Role checking helper.
      */
+    public function hasAnyRole(string|array $roles): bool
+    {
+        return $this->hasRole($roles);
+    }
+
     public function hasRole(string|array $roles): bool
     {
         if (is_string($roles)) {

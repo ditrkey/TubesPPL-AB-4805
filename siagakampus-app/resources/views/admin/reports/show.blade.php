@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.admintemp')
 
 @section('title', 'Tinjau Laporan ' . $report->code)
 @section('page_category', 'Verifikasi & Laporan')
@@ -81,7 +81,7 @@
                 
                 @if($report->status === 'Pending')
                     <!-- Aksi Verifikasi (Pending -> Verified) -->
-                    <form action="{{ route('admin.reports.update-status', $report) }}" method="POST">
+                    <form action="{{ route('admin.reports.updateStatus', $report) }}" method="POST">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="Verified">
@@ -102,7 +102,7 @@
 
                 @elseif($report->status === 'Verified')
                     <!-- Aksi Alokasi ke Lapangan (Verified -> Handling) -->
-                    <form action="{{ route('admin.reports.update-status', $report) }}" method="POST">
+                    <form action="{{ route('admin.reports.updateStatus', $report) }}" method="POST">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="Handling">
@@ -121,7 +121,7 @@
 
                 @elseif($report->status === 'Handling')
                     <!-- Aksi Selesai (Handling -> Resolved) -->
-                    <form action="{{ route('admin.reports.update-status', $report) }}" method="POST">
+                    <form action="{{ route('admin.reports.updateStatus', $report) }}" method="POST">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="Resolved">
@@ -134,7 +134,7 @@
 
                 @elseif($report->status === 'Rejected')
                     <!-- Opsi Buka Kembali / Verifikasi Ulang -->
-                    <form action="{{ route('admin.reports.update-status', $report) }}" method="POST">
+                    <form action="{{ route('admin.reports.updateStatus', $report) }}" method="POST">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="Verified">
@@ -425,7 +425,7 @@
                 </p>
 
                 <!-- Form Submit Patch Status Rejected -->
-                <form action="{{ route('admin.reports.update-status', $report) }}" method="POST" class="space-y-4">
+                <form action="{{ route('admin.reports.updateStatus', $report) }}" method="POST" class="space-y-4">
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="status" value="Rejected">

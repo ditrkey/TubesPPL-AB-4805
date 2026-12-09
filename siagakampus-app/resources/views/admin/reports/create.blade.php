@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.admintemp')
 
 @section('title', 'Input Laporan Banjir Manual')
 @section('page_category', 'Verifikasi & Laporan')

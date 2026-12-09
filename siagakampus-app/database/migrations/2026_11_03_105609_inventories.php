@@ -1,32 +1,21 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Legacy duplicate inventory migration.
+     * Canonical inventory tables are created by
+     * 2026_11_03_001_create_inventory_tables.php.
      */
     public function up(): void
     {
-    Schema::create('inventories', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained('users');
-        $table->string('item_name');
-        $table->string('category');
-        $table->integer('quantity');
-        $table->enum('condition_status', ['baik', 'perbaikan', 'rusak']);
-        $table->timestamps();
-    });
+        // No-op.
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        //
+        // No-op: do not drop canonical inventory tables.
     }
 };

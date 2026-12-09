@@ -1,371 +1,240 @@
 @extends('layouts.admintemp')
 
-@section('title', 'Verifikasi Laporan Masuk (PBI-05)')
-@section('page_category', 'Verifikasi & Laporan')
-@section('page_title', 'Daftar Laporan Banjir')
+@section('title', 'Operational Analytics — SiagaKampus')
+@section('header', 'Operational Analytics & Pusat Kendali Bencana')
 
 @section('content')
 <div class="space-y-6">
-
-    <!-- PAGE HEADER -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2.5">
-                <span>Verifikasi Laporan Masuk</span>
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    Modul KF-05 / UC-05
+    <!-- 4 Kartu Statistik Utama (PBI-14) -->
+    <dl class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Active Reports -->
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+                <dt class="text-sm font-medium text-gray-500">Active Reports</dt>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                    </svg>
                 </span>
-            </h1>
-            <p class="text-sm text-slate-500 mt-1">
-                Validasi dan alokasikan tindak lanjut laporan genangan air dari sivitas akademika secara real-time.
+            </div>
+            <dd class="mt-3 text-3xl font-semibold tracking-tight text-gray-900">{{ $stats['active_reports'] }}</dd>
+            <p class="mt-2">
+                <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">
+                    {{ $stats['pending_reports'] }} menunggu verifikasi
+                </span>
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
-            <a href="{{ route('admin.reports.create') }}" 
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm shadow-emerald-700/20 transition">
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span>Input Laporan Manual</span>
-            </a>
-        </div>
-    </div>
-
-    <!-- STATISTIK RINGKASAN (6 STATUS METRICS) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <!-- Total Laporan -->
-        <a href="{{ route('admin.reports.index') }}" 
-           class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-slate-300 transition group">
+        <!-- Open SOS Alerts -->
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total</span>
-                <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs group-hover:bg-slate-200 transition">
-                    <i class="fa-solid fa-list-check"></i>
-                </div>
+                <dt class="text-sm font-medium text-gray-500">Open SOS Alerts</dt>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                    </svg>
+                </span>
             </div>
-            <p class="text-2xl font-bold text-slate-900 mt-2">{{ $stats['total'] ?? 0 }}</p>
-            <span class="text-[11px] text-slate-400 mt-0.5 block">Semua laporan tercatat</span>
-        </a>
-
-        <!-- Pending (Amber) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Pending']) }}" 
-           class="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs hover:border-amber-300 transition group {{ request('status') === 'Pending' ? 'ring-2 ring-amber-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Pending</span>
-                <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs group-hover:bg-amber-100 transition">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-amber-600 mt-2">{{ $stats['pending'] ?? 0}}</p>
-            <span class="text-[11px] text-amber-700/70 mt-0.5 block">Menunggu verifikasi</span>
-        </a>
-
-        <!-- Verified (Blue / Sky) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Verified']) }}" 
-           class="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-xs hover:border-sky-300 transition group {{ request('status') === 'Verified' ? 'ring-2 ring-sky-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-sky-700 uppercase tracking-wider">Verified</span>
-                <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-xs group-hover:bg-sky-100 transition">
-                    <i class="fa-solid fa-circle-check"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-sky-600 mt-2">{{ $stats['verified'] ?? 0}}</p>
-            <span class="text-[11px] text-sky-700/70 mt-0.5 block">Valid & siap diproses</span>
-        </a>
-
-        <!-- Handling (Indigo) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Handling']) }}" 
-           class="p-4 rounded-2xl bg-white border border-indigo-200/80 shadow-xs hover:border-indigo-300 transition group {{ request('status') === 'Handling' ? 'ring-2 ring-indigo-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-indigo-700 uppercase tracking-wider">Handling</span>
-                <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs group-hover:bg-indigo-100 transition">
-                    <i class="fa-solid fa-person-running"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-indigo-600 mt-2">{{ $stats['handling'] ?? 0}}</p>
-            <span class="text-[11px] text-indigo-700/70 mt-0.5 block">Sedang ditangani</span>
-        </a>
-
-        <!-- Resolved (Emerald) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Resolved']) }}" 
-           class="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs hover:border-emerald-300 transition group {{ request('status') === 'Resolved' ? 'ring-2 ring-emerald-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Resolved</span>
-                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs group-hover:bg-emerald-100 transition">
-                    <i class="fa-solid fa-check-double"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-emerald-600 mt-2">{{ $stats['resolved'] ?? 0}}</p>
-            <span class="text-[11px] text-emerald-700/70 mt-0.5 block">Penanganan selesai</span>
-        </a>
-
-        <!-- Rejected (Rose) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Rejected']) }}" 
-           class="p-4 rounded-2xl bg-white border border-rose-200/80 shadow-xs hover:border-rose-300 transition group {{ request('status') === 'Rejected' ? 'ring-2 ring-rose-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-rose-700 uppercase tracking-wider">Rejected</span>
-                <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs group-hover:bg-rose-100 transition">
-                    <i class="fa-solid fa-ban"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-rose-600 mt-2">{{ $stats['rejected'] ?? 0}}</p>
-            <span class="text-[11px] text-rose-700/70 mt-0.5 block">Ditolak / tidak valid</span>
-        </a>
-    </div>
-
-    <!-- FILTER & SEARCH BAR -->
-    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-        
-        <!-- Status Pills Quick Filter -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span class="text-slate-400 font-semibold uppercase tracking-wider text-[11px] pr-2 shrink-0">Filter Status:</span>
-            
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'all'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ !request('status') || request('status') === 'all' ? 'bg-[#0f2e28] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Semua ({{ $stats['total'] ?? 0}})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Pending'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Pending' ? 'bg-amber-600 text-white shadow-xs' : 'bg-amber-50 text-amber-700 hover:bg-amber-100' }}">
-                Pending ({{ $stats['pending'] ?? 0}})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Verified'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Verified' ? 'bg-sky-600 text-white shadow-xs' : 'bg-sky-50 text-sky-700 hover:bg-sky-100' }}">
-                Verified ({{ $stats['verified'] ?? 0}})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Handling'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Handling' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' }}">
-                Handling ({{ $stats['handling'] ?? 0}})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Resolved'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Resolved' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}">
-                Resolved ({{ $stats['resolved'] ?? 0}})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Rejected'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Rejected' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-700 hover:bg-rose-100' }}">
-                Rejected ({{ $stats['rejected'] ?? 0}})
-            </a>
+            <dd class="mt-3 text-3xl font-semibold tracking-tight text-rose-600">{{ $stats['open_sos'] }}</dd>
+            <p class="mt-2 text-xs text-gray-500">Prioritas evakuasi darurat</p>
         </div>
 
-        <!-- Form Pencarian & Parameter Filter -->
-        <form method="GET" action="{{ route('admin.reports.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            @if(request('status'))
-                <input type="hidden" name="status" value="{{ request('status') }}">
-            @endif
-
-            <!-- Keyword Search -->
-            <div class="md:col-span-6 relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" 
-                       name="q" 
-                       value="{{ request('q') }}"
-                       placeholder="Cari ID laporan (LP-XXXX), nama pelapor, lokasi, atau deskripsi..."
-                       class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+        <!-- Equipment Stock -->
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+                <dt class="text-sm font-medium text-gray-500">Equipment Stock (Baik)</dt>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                    </svg>
+                </span>
             </div>
+            <dd class="mt-3 text-3xl font-semibold tracking-tight text-emerald-600">{{ $stats['equipment_stock'] }}</dd>
+            <p class="mt-2 text-xs text-gray-500">Unit alat siap digunakan</p>
+        </div>
 
-            <!-- Kategori Dropdown -->
-            <div class="md:col-span-3">
-                <select name="category" 
-                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition text-slate-700">
-                    <option value="all">Semua Kategori</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>
-                            {{ $cat }}
-                        </option>
+        <!-- Cuaca -->
+        <div class="rounded-xl bg-gray-900 p-5 text-white shadow-sm">
+            <div class="flex items-center justify-between">
+                <dt class="text-sm font-medium text-gray-400">Cuaca Kampus (Open-Meteo)</dt>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-sky-300">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z" />
+                    </svg>
+                </span>
+            </div>
+            <dd class="mt-3 text-3xl font-semibold tracking-tight">{{ round($weather['temperature_2m'] ?? 26) }}°C</dd>
+            <p class="mt-2">
+                <span class="inline-flex items-center rounded-full bg-emerald-400/10 px-2 py-0.5 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-400/20">
+                    Kelembapan {{ $weather['relative_humidity_2m'] ?? 85 }}%
+                </span>
+            </p>
+        </div>
+    </dl>
+
+    <!-- Monitoring SOS Masuk & Broadcast Early Warning (PBI-06 & PBI-11) -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Monitoring SOS -->
+        <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
+            <header class="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+                <div>
+                    <h3 class="text-base font-semibold text-gray-900">Monitoring Sinyal SOS Darurat</h3>
+                    <p class="mt-0.5 text-sm text-gray-500">Perbarui status penanganan tiap sinyal.</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-600/20">
+                    <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                    Live
+                </span>
+            </header>
+
+            @if($sosAlerts->count() > 0)
+                <ul role="list" class="divide-y divide-gray-100">
+                    @foreach($sosAlerts as $sos)
+                        <li class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between {{ $sos->status === 'active' ? 'bg-rose-50/50' : '' }}">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-gray-900">SOS-0{{ $sos->id }} • {{ $sos->user->name }}</p>
+                                <div class="mt-1 flex items-center gap-2">
+                                    <span class="text-xs text-gray-500">{{ $sos->created_at->diffForHumans() }}</span>
+                                    @php
+                                        $sosBadge = match($sos->status) {
+                                            'active' => 'bg-rose-50 text-rose-700 ring-rose-600/20',
+                                            'dispatched' => 'bg-amber-50 text-amber-700 ring-amber-600/20',
+                                            default => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+                                        };
+                                    @endphp
+                                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ring-1 ring-inset {{ $sosBadge }}">{{ $sos->status }}</span>
+                                </div>
+                            </div>
+                            <form action="{{ route('admin.sos.updateStatus', $sos) }}" method="POST" class="flex shrink-0 items-center gap-2">
+                                @csrf
+                                @method('PATCH')
+                                <select name="status" class="block rounded-lg border-0 py-2 pl-3.5 pr-9 text-sm text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600">
+                                    <option value="active" {{ $sos->status === 'active' ? 'selected' : '' }}>Active</option>
+                                    <option value="dispatched" {{ $sos->status === 'dispatched' ? 'selected' : '' }}>Dispatched</option>
+                                    <option value="handled" {{ $sos->status === 'handled' ? 'selected' : '' }}>Handled</option>
+                                </select>
+                                <button type="submit" class="rounded-lg bg-gray-900 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900">
+                                    Update
+                                </button>
+                            </form>
+                        </li>
                     @endforeach
-                </select>
-            </div>
+                </ul>
+            @else
+                <div class="px-5 py-12 text-center">
+                    <svg class="mx-auto h-10 w-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <p class="mt-3 text-sm font-medium text-gray-900">Tidak ada sinyal SOS aktif</p>
+                    <p class="mt-1 text-sm text-gray-500">Sinyal baru dari pengguna akan muncul di sini.</p>
+                </div>
+            @endif
+        </section>
 
-            <!-- Tanggal Kejadian -->
-            <div class="md:col-span-2">
-                <input type="date" 
-                       name="date" 
-                       value="{{ request('date') }}"
-                       class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition text-slate-700">
-            </div>
+        <!-- Broadcast -->
+        <section id="broadcast" class="rounded-xl border border-gray-200 bg-white shadow-sm">
+            <header class="border-b border-gray-200 px-5 py-4">
+                <h3 class="text-base font-semibold text-gray-900">Broadcast Peringatan Dini</h3>
+                <p class="mt-0.5 text-sm text-gray-500">Kirim peringatan ke seluruh warga Tel-U.</p>
+            </header>
 
-            <!-- Action Buttons -->
-            <div class="md:col-span-1 flex items-center gap-1.5">
-                <button type="submit" 
-                        title="Terapkan Filter"
-                        class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center">
-                    <i class="fa-solid fa-filter text-xs"></i>
+            <form action="{{ route('admin.broadcast.send') }}" method="POST" class="space-y-4 p-5">
+                @csrf
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="urgency" class="block text-sm font-medium text-gray-900">Tingkat urgensi</label>
+                        <select id="urgency" name="urgency" class="mt-1.5 block w-full rounded-lg border-0 py-2.5 pl-3.5 pr-9 text-sm text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600">
+                            <option value="darurat">Darurat</option>
+                            <option value="waspada" selected>Waspada</option>
+                            <option value="informasi">Informasi</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="title" class="block text-sm font-medium text-gray-900">Judul</label>
+                        <input type="text" id="title" name="title" required placeholder="Contoh: Waspada Banjir Zona A" class="mt-1.5 block w-full rounded-lg border-0 px-3.5 py-2.5 text-sm text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600">
+                    </div>
+                </div>
+                <div>
+                    <label for="message" class="block text-sm font-medium text-gray-900">Pesan</label>
+                    <textarea id="message" name="message" rows="3" required placeholder="Instruksi evakuasi singkat untuk seluruh warga Tel-U..." class="mt-1.5 block w-full rounded-lg border-0 px-3.5 py-2.5 text-sm text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600"></textarea>
+                </div>
+                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
+                    </svg>
+                    Kirim broadcast ke semua pengguna
                 </button>
-                @if(request()->hasAny(['q', 'category', 'date', 'status']))
-                    <a href="{{ route('admin.reports.index') }}" 
-                       title="Reset Filter"
-                       class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm transition flex items-center justify-center">
-                        <i class="fa-solid fa-rotate-left text-xs"></i>
-                    </a>
-                @endif
-            </div>
-        </form>
+            </form>
+        </section>
     </div>
 
-    <!-- TABEL DAFTAR LAPORAN -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-slate-600">
-                <thead class="bg-slate-50/75 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    <tr>
-                        <th class="py-3.5 px-4">ID Laporan</th>
-                        <th class="py-3.5 px-4">Pelapor</th>
-                        <th class="py-3.5 px-4">Titik & Zona Lokasi</th>
-                        <th class="py-3.5 px-4 text-center">Bukti Foto</th>
-                        <th class="py-3.5 px-4">Kategori & Air</th>
-                        <th class="py-3.5 px-4">Waktu Kirim</th>
-                        <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($reports as $report)
-                        <tr class="hover:bg-slate-50/80 transition group">
-                            <!-- ID Laporan -->
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 text-xs">
-                                    {{ $report->code }}
-                                </span>
-                            </td>
-
-                            <!-- Pelapor & Role -->
-                            <td class="py-3.5 px-4">
-                                <div class="font-semibold text-slate-900 leading-snug">
-                                    {{ $report->user->name ?? 'Anonim' }}
-                                </div>
-                                <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
-                                    <span class="inline-block px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium">
-                                        {{ $report->user->role ?? 'Warga Tel-U' }}
-                                    </span>
-                                    <span>•</span>
-                                    <span>{{ $report->user->phone ?? '-' }}</span>
-                                </div>
-                            </td>
-
-                            <!-- Titik & Zona Lokasi -->
-                            <td class="py-3.5 px-4 max-w-xs">
-                                <div class="font-medium text-slate-900 truncate" title="{{ $report->title }}">
-                                    {{ $report->title }}
-                                </div>
-                                <div class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
-                                    @if($report->zone)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                                            <i class="fa-solid fa-triangle-exclamation text-[9px]"></i>
-                                            {{ $report->zone->name }}
-                                        </span>
-                                    @else
-                                        <span class="text-slate-400 text-xs">Luar Zona Terpetakan</span>
-                                    @endif
-
-                                    @if($report->latitude && $report->longitude)
-                                        <span class="font-mono text-[10px] text-slate-400" title="Koordinat GPS">
-                                            [{{ number_format($report->latitude, 4) }}, {{ number_format($report->longitude, 4) }}]
-                                        </span>
-                                    @endif
-                                </div>
-                            </td>
-
-                            <!-- Thumbnail Bukti Foto -->
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                <div class="inline-block relative group/thumb">
-                                    <img src="{{ $report->photo_url }}" 
-                                         alt="Foto {{ $report->code }}" 
-                                         class="w-12 h-12 object-cover rounded-xl border border-slate-200 shadow-xs cursor-pointer group-hover/thumb:scale-105 transition">
-                                </div>
-                            </td>
-
-                            <!-- Kategori & Ketinggian Air -->
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="inline-block text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
-                                    {{ $report->category }}
-                                </span>
-                                <div class="mt-1">
-                                    @php $water = $report->water_level_info; @endphp
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $water['badge_class'] }}">
-                                        <span class="w-1.5 h-1.5 rounded-full {{ $water['dot_class'] }}"></span>
-                                        {{ $water['short'] }}
-                                    </span>
-                                </div>
-                            </td>
-
-                            <!-- Waktu Kirim -->
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <div class="text-xs font-medium text-slate-700">
-                                    {{ $report->created_at->translatedFormat('d M Y') }}
-                                </div>
-                                <div class="text-[11px] text-slate-400">
-                                    {{ $report->created_at->format('H:i') }} WIB
-                                </div>
-                            </td>
-
-                            <!-- Status Badge -->
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                @php $badge = $report->status_badge; @endphp
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold {{ $badge['badge_class'] }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot_class'] }}"></span>
-                                    {{ $badge['pill'] }}
-                                </span>
-                            </td>
-
-                            <!-- Tombol Aksi -->
-                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <!-- Tinjau / Detail -->
-                                    <a href="{{ route('admin.reports.show', $report) }}" 
-                                       title="Tinjau Detail Laporan"
-                                       class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-semibold text-xs transition border border-emerald-200/80 flex items-center gap-1">
-                                        <i class="fa-solid fa-eye text-xs"></i>
-                                        <span>Tinjau</span>
-                                    </a>
-
-                                    <!-- Edit -->
-                                    <a href="{{ route('admin.reports.edit', $report) }}" 
-                                       title="Koreksi Data Laporan"
-                                       class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
-                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
-                                    </a>
-
-                                    <!-- Hapus (Soft Delete) -->
-                                    <form action="{{ route('admin.reports.destroy', $report) }}" 
-                                          method="POST" 
-                                          class="inline"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan {{ $report->code }}? Aksi ini akan dicatat ke audit log.');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" 
-                                                title="Hapus Laporan" 
-                                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                                            <i class="fa-solid fa-trash-can text-xs"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="py-12 text-center">
-                                <div class="max-w-sm mx-auto text-center space-y-3">
-                                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
-                                        <i class="fa-solid fa-inbox"></i>
-                                    </div>
-                                    <p class="text-sm font-semibold text-slate-700">Tidak ada laporan yang sesuai kriteria</p>
-                                    <p class="text-xs text-slate-400">Silakan sesuaikan kata kunci pencarian atau ubah filter status di bagian atas.</p>
-                                    <a href="{{ route('admin.reports.index') }}" class="inline-block text-xs text-emerald-600 font-semibold hover:underline">
-                                        Reset Semua Filter
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <!-- PAGINATION -->
-        @if($reports->hasPages())
-            <div class="p-4 border-t border-slate-200/80 bg-slate-50/50">
-                {{ $reports->links() }}
+    <!-- Peta Situasi Kampus & Kontrol Zona Parkir (PBI-09 & PBI-15) -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section class="rounded-xl border border-gray-200 bg-white shadow-sm lg:col-span-2">
+            <header class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-5 py-4">
+                <h3 class="text-base font-semibold text-gray-900">Peta Situasi Banjir Kampus</h3>
+                <div class="flex items-center gap-3 text-xs text-gray-500">
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Tinggi</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Sedang</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Rendah</span>
+                </div>
+            </header>
+            <div class="p-3">
+                <div id="adminMap" class="z-10 h-80 rounded-lg ring-1 ring-inset ring-gray-200"></div>
             </div>
-        @endif
-    </div>
+        </section>
 
+        <section id="parking-zones" class="rounded-xl border border-gray-200 bg-white shadow-sm">
+            <header class="border-b border-gray-200 px-5 py-4">
+                <h3 class="text-base font-semibold text-gray-900">Kontrol Status Zona Parkir</h3>
+                <p class="mt-0.5 text-sm text-gray-500">Zona tergenang otomatis ditutup.</p>
+            </header>
+
+            <ul role="list" class="divide-y divide-gray-100">
+                @foreach($parkingZones as $park)
+                    @php
+                        $parkBadge = match($park->status_condition) {
+                            'aman' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+                            'siaga' => 'bg-amber-50 text-amber-700 ring-amber-600/20',
+                            default => 'bg-rose-50 text-rose-700 ring-rose-600/20',
+                        };
+                    @endphp
+                    <li class="space-y-3 px-5 py-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="truncate text-sm font-semibold text-gray-900">{{ $park->name }}</span>
+                            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ring-1 ring-inset {{ $parkBadge }}">{{ $park->status_condition }}</span>
+                        </div>
+                        <form action="{{ route('admin.parking.updateStatus', $park) }}" method="POST" class="flex items-center gap-2">
+                            @csrf
+                            @method('PATCH')
+                            <select name="status_condition" class="block flex-1 rounded-lg border-0 py-2 pl-3.5 pr-9 text-sm text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600">
+                                <option value="aman" {{ $park->status_condition === 'aman' ? 'selected' : '' }}>Aman</option>
+                                <option value="siaga" {{ $park->status_condition === 'siaga' ? 'selected' : '' }}>Siaga</option>
+                                <option value="tergenang" {{ $park->status_condition === 'tergenang' ? 'selected' : '' }}>Tergenang (Tutup)</option>
+                            </select>
+                            <button type="submit" class="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                                Simpan
+                            </button>
+                        </form>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    </div>
 </div>
 @endsection
 
+@push('scripts')
+<script>
+    const map = L.map('adminMap').setView([-6.9733, 107.6312], 16);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    const zonesData = @json($zones);
+    zonesData.forEach(z => {
+        if (z.geojson) {
+            const coords = JSON.parse(z.geojson).coordinates[0].map(c => [c[0], c[1]]);
+            const color = z.risk_level === 'tinggi' ? '#e11d48' : (z.risk_level === 'sedang' ? '#f59e0b' : '#10b981');
+            L.polygon(coords, { color: color, fillOpacity: 0.35 }).addTo(map).bindPopup(`<b>${z.name}</b>`);
+        }
+    });
+</script>
+@endpush

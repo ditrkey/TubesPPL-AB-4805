@@ -29,8 +29,12 @@ return new class extends Migration
             $table->string('category')->default('Banjir');
             $table->enum('water_level', ['Low', 'Med', 'High'])->default('Low');
             $table->text('description')->nullable();
-            $table->string('photo_path');
-            $table->geometry('location', subtype: 'point', srid: 4326)->nullable();
+            $table->string('photo_path')->nullable();
+            if (in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                $table->geometry('location', subtype: 'point', srid: 4326)->nullable();
+            } else {
+                $table->text('location')->nullable();
+            }
             $table->enum('status', ['Pending', 'Verified', 'Handling', 'Resolved', 'Rejected'])->default('Pending');
             $table->text('rejection_reason')->nullable();
 

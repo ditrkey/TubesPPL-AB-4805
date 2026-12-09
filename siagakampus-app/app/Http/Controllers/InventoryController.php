@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Http\Controllers\Controller;
+
 use App\Models\Inventory;
 use App\Models\InventoryItem;
 use App\Models\InventoryUsage;
@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 class InventoryController extends Controller
 {
     /**
-     * Halaman Inventaris (Dapat dilihat oleh Murid, Admin, dan Dosen)
+     * Halaman inventaris yang dapat dilihat oleh warga, admin, dan superadmin.
      */
     public function index(Request $request)
     {
@@ -90,7 +90,7 @@ class InventoryController extends Controller
     }
 
     /**
-     * Update jumlah stok manual (HANYA Admin / Dosen)
+     * Perbarui jumlah stok secara manual (hanya admin/superadmin).
      */
     public function updateStock(Request $request, InventoryItem $item)
     {
@@ -213,9 +213,8 @@ class InventoryController extends Controller
     private function authorizeAdminOrDosen(): void
     {
         $user = Auth::user();
-    if (! $user || ! in_array(strtolower($user->role ?? ''), ['admin', 'dosen', 'superadmin'])) {
-        abort(403, 'Akses ditolak. Hanya Admin, Dosen, atau Superadmin yang dapat mengisi/mengubah inventaris.');
-    
+        if (! $user || ! in_array(strtolower($user->role ?? ''), ['admin', 'superadmin'], true)) {
+            abort(403, 'Akses ditolak. Hanya admin atau superadmin yang dapat mengisi/mengubah inventaris.');
         }
     }
 }

@@ -11,15 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('articles', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained('users');
-        $table->string('title');
-        $table->string('slug')->unique();
-        $table->longText('content');
-        $table->enum('category', ['edukasi', 'SOP krisis']);
-        $table->timestamps();
-    });
+        Schema::create('articles', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained('users');
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->longText('content');
+            $table->enum('category', ['edukasi', 'SOP krisis', 'Umum']);
+            $table->timestamps();
+        });
     }
 
     /**
@@ -27,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('articles');
     }
 };
