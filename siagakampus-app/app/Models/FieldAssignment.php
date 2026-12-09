@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FieldAssignment extends Model
 {
-    use HasFactory;
-
     protected $table = 'field_assignments';
 
     protected $fillable = [
@@ -21,20 +18,14 @@ class FieldAssignment extends Model
         'status',
     ];
 
-    /**
-     * Field responder/staff assigned to this task.
-     */
+    public const STATUSES = [
+        'pending',
+        'in progress',
+        'completed',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
-
-    /**
-     * Report associated with this field assignment.
-     */
-    public function report(): BelongsTo
-    {
-        return $this->belongsTo(Report::class, 'report_id');
-    }
 }
-

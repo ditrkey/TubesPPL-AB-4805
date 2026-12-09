@@ -10,7 +10,12 @@ export default {
         './node_modules/flowbite/**/*.js',
     ],
     theme: {
-        extend: {},
+        extend: {
+            fontFamily: {
+                sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                mono: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            },
+        },
     },
     plugins: [
         flowbitePlugin,
