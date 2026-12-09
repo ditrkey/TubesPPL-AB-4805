@@ -11,15 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('parking_zones', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('status_condition'); // aman, siaga, tergenang
-        $table->integer('capacity');
-        $table->geometry('boundary'); // Spatial type
-        $table->timestamps();
-        $table->softDeletes();
-    });
+        Schema::create('parking_zones', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('zone_id')->nullable()->constrained('zones')->nullOnDelete();
+            $table->string('name');
+            $table->enum('status_condition', ['aman', 'siaga', 'tergenang'])->default('aman');
+            $table->integer('capacity')->default(0);
+            if (in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                $table->geometry('boundary')->nullable();
+            } else {
+                $table->text('boundary')->nullable();
+            }
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     /**
@@ -27,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('parking_zones');
     }
 };

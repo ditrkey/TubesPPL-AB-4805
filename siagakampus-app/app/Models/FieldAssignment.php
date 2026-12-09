@@ -36,5 +36,36 @@ class FieldAssignment extends Model
     {
         return $this->belongsTo(Report::class, 'report_id');
     }
-}
 
+    public function petugas(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function inventory(): BelongsTo
+    {
+        return $this->belongsTo(Inventory::class, 'inventory_id');
+    }
+
+    public function sosAlert(): BelongsTo
+    {
+        return $this->belongsTo(SOSAlert::class, 'sos_alert_id');
+    }
+
+    public function setStatusAttribute(string $value): void
+    {
+        $normalized = strtolower(trim($value));
+        $this->attributes['status'] = in_array($normalized, ['pending', 'in_progress', 'completed'], true)
+            ? $normalized
+            : 'pending';
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'status' => 'string',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
+}

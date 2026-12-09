@@ -5,333 +5,260 @@
 @section('page_title', 'Daftar Laporan Banjir')
 
 @section('content')
+@php
+    // Konfigurasi status: dipakai untuk kartu statistik dan pill filter agar selalu sinkron.
+    // Class ditulis lengkap (bukan dirangkai) supaya terbaca oleh Tailwind JIT.
+    $statuses = [
+        ['key' => 'Pending',  'stat' => 'pending',  'label' => 'Pending',  'desc' => 'Menunggu verifikasi',
+         'icon' => 'fa-clock-rotate-left', 'num' => 'text-amber-600',   'iconBox' => 'bg-amber-50 text-amber-600',
+         'ring' => 'ring-2 ring-amber-500',   'pillOn' => 'bg-amber-600 text-white',   'pillOff' => 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20 hover:bg-amber-100'],
+        ['key' => 'Verified', 'stat' => 'verified', 'label' => 'Verified', 'desc' => 'Valid & siap diproses',
+         'icon' => 'fa-circle-check',      'num' => 'text-sky-600',     'iconBox' => 'bg-sky-50 text-sky-600',
+         'ring' => 'ring-2 ring-sky-500',     'pillOn' => 'bg-sky-600 text-white',     'pillOff' => 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-600/20 hover:bg-sky-100'],
+        ['key' => 'Handling', 'stat' => 'handling', 'label' => 'Handling', 'desc' => 'Sedang ditangani',
+         'icon' => 'fa-person-running',    'num' => 'text-indigo-600',  'iconBox' => 'bg-indigo-50 text-indigo-600',
+         'ring' => 'ring-2 ring-indigo-500',  'pillOn' => 'bg-indigo-600 text-white',  'pillOff' => 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-600/20 hover:bg-indigo-100'],
+        ['key' => 'Resolved', 'stat' => 'resolved', 'label' => 'Resolved', 'desc' => 'Penanganan selesai',
+         'icon' => 'fa-check-double',      'num' => 'text-emerald-600', 'iconBox' => 'bg-emerald-50 text-emerald-600',
+         'ring' => 'ring-2 ring-emerald-500', 'pillOn' => 'bg-emerald-600 text-white', 'pillOff' => 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 hover:bg-emerald-100'],
+        ['key' => 'Rejected', 'stat' => 'rejected', 'label' => 'Rejected', 'desc' => 'Ditolak / tidak valid',
+         'icon' => 'fa-ban',               'num' => 'text-rose-600',    'iconBox' => 'bg-rose-50 text-rose-600',
+         'ring' => 'ring-2 ring-rose-500',    'pillOn' => 'bg-rose-600 text-white',    'pillOff' => 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20 hover:bg-rose-100'],
+    ];
+    $fieldBase = 'block w-full rounded-lg border-0 bg-white py-2.5 text-sm text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600';
+@endphp
+
 <div class="space-y-6">
 
     <!-- PAGE HEADER -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2.5">
-                <span>Verifikasi Laporan Masuk</span>
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    Modul KF-05 / UC-05
-                </span>
-            </h1>
-            <p class="text-sm text-slate-500 mt-1">
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-2xl font-semibold tracking-tight text-gray-900">Verifikasi Laporan Masuk</h1>
+            </div>
+            <p class="mt-1.5 text-sm text-gray-500">
                 Validasi dan alokasikan tindak lanjut laporan genangan air dari sivitas akademika secara real-time.
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
-            <a href="{{ route('admin.reports.create') }}" 
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm shadow-emerald-700/20 transition">
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span>Input Laporan Manual</span>
-            </a>
-        </div>
+        <a href="{{ route('admin.reports.create') }}"
+           class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span>Input laporan manual</span>
+        </a>
     </div>
 
-    <!-- STATISTIK RINGKASAN (6 STATUS METRICS) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <!-- Total Laporan -->
-        <a href="{{ route('admin.reports.index') }}" 
-           class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-slate-300 transition group">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total</span>
-                <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs group-hover:bg-slate-200 transition">
+    <!-- STATISTIK RINGKASAN -->
+    <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <!-- Total -->
+        <a href="{{ route('admin.reports.index') }}"
+           class="group rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-gray-300 {{ !request('status') || request('status') === 'all' ? 'ring-2 ring-gray-900' : '' }}">
+            <div class="flex items-center justify-between gap-2">
+                <dt class="text-sm font-medium text-gray-500">Total</dt>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-600">
                     <i class="fa-solid fa-list-check"></i>
-                </div>
+                </span>
             </div>
-            <p class="text-2xl font-bold text-slate-900 mt-2">{{ $stats['total'] }}</p>
-            <span class="text-[11px] text-slate-400 mt-0.5 block">Semua laporan tercatat</span>
+            <dd class="mt-3 text-2xl font-semibold tracking-tight text-gray-900">{{ $stats['total'] }}</dd>
+            <p class="mt-1 text-xs text-gray-500">Semua laporan tercatat</p>
         </a>
 
-        <!-- Pending (Amber) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Pending']) }}" 
-           class="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs hover:border-amber-300 transition group {{ request('status') === 'Pending' ? 'ring-2 ring-amber-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Pending</span>
-                <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs group-hover:bg-amber-100 transition">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
+        @foreach($statuses as $s)
+            <a href="{{ route('admin.reports.index', ['status' => $s['key']]) }}"
+               class="group rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-gray-300 {{ request('status') === $s['key'] ? $s['ring'] : '' }}">
+                <div class="flex items-center justify-between gap-2">
+                    <dt class="text-sm font-medium text-gray-500">{{ $s['label'] }}</dt>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs {{ $s['iconBox'] }}">
+                        <i class="fa-solid {{ $s['icon'] }}"></i>
+                    </span>
                 </div>
-            </div>
-            <p class="text-2xl font-bold text-amber-600 mt-2">{{ $stats['pending'] }}</p>
-            <span class="text-[11px] text-amber-700/70 mt-0.5 block">Menunggu verifikasi</span>
-        </a>
-
-        <!-- Verified (Blue / Sky) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Verified']) }}" 
-           class="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-xs hover:border-sky-300 transition group {{ request('status') === 'Verified' ? 'ring-2 ring-sky-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-sky-700 uppercase tracking-wider">Verified</span>
-                <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-xs group-hover:bg-sky-100 transition">
-                    <i class="fa-solid fa-circle-check"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-sky-600 mt-2">{{ $stats['verified'] }}</p>
-            <span class="text-[11px] text-sky-700/70 mt-0.5 block">Valid & siap diproses</span>
-        </a>
-
-        <!-- Handling (Indigo) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Handling']) }}" 
-           class="p-4 rounded-2xl bg-white border border-indigo-200/80 shadow-xs hover:border-indigo-300 transition group {{ request('status') === 'Handling' ? 'ring-2 ring-indigo-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-indigo-700 uppercase tracking-wider">Handling</span>
-                <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs group-hover:bg-indigo-100 transition">
-                    <i class="fa-solid fa-person-running"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-indigo-600 mt-2">{{ $stats['handling'] }}</p>
-            <span class="text-[11px] text-indigo-700/70 mt-0.5 block">Sedang ditangani</span>
-        </a>
-
-        <!-- Resolved (Emerald) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Resolved']) }}" 
-           class="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs hover:border-emerald-300 transition group {{ request('status') === 'Resolved' ? 'ring-2 ring-emerald-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Resolved</span>
-                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs group-hover:bg-emerald-100 transition">
-                    <i class="fa-solid fa-check-double"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-emerald-600 mt-2">{{ $stats['resolved'] }}</p>
-            <span class="text-[11px] text-emerald-700/70 mt-0.5 block">Penanganan selesai</span>
-        </a>
-
-        <!-- Rejected (Rose) -->
-        <a href="{{ route('admin.reports.index', ['status' => 'Rejected']) }}" 
-           class="p-4 rounded-2xl bg-white border border-rose-200/80 shadow-xs hover:border-rose-300 transition group {{ request('status') === 'Rejected' ? 'ring-2 ring-rose-500' : '' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-rose-700 uppercase tracking-wider">Rejected</span>
-                <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs group-hover:bg-rose-100 transition">
-                    <i class="fa-solid fa-ban"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-bold text-rose-600 mt-2">{{ $stats['rejected'] }}</p>
-            <span class="text-[11px] text-rose-700/70 mt-0.5 block">Ditolak / tidak valid</span>
-        </a>
-    </div>
+                <dd class="mt-3 text-2xl font-semibold tracking-tight {{ $s['num'] }}">{{ $stats[$s['stat']] }}</dd>
+                <p class="mt-1 text-xs text-gray-500">{{ $s['desc'] }}</p>
+            </a>
+        @endforeach
+    </dl>
 
     <!-- FILTER & SEARCH BAR -->
-    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-        
-        <!-- Status Pills Quick Filter -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span class="text-slate-400 font-semibold uppercase tracking-wider text-[11px] pr-2 shrink-0">Filter Status:</span>
-            
+    <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
+        <!-- Status pills -->
+        <div class="flex items-center gap-2 overflow-x-auto border-b border-gray-200 px-5 py-4 text-xs">
+            <span class="shrink-0 pr-2 text-sm font-medium text-gray-500">Filter status</span>
+
             <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'all'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ !request('status') || request('status') === 'all' ? 'bg-[#0f2e28] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="shrink-0 rounded-full px-3 py-1.5 font-medium transition {{ !request('status') || request('status') === 'all' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-200 hover:bg-gray-200' }}">
                 Semua ({{ $stats['total'] }})
             </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Pending'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Pending' ? 'bg-amber-600 text-white shadow-xs' : 'bg-amber-50 text-amber-700 hover:bg-amber-100' }}">
-                Pending ({{ $stats['pending'] }})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Verified'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Verified' ? 'bg-sky-600 text-white shadow-xs' : 'bg-sky-50 text-sky-700 hover:bg-sky-100' }}">
-                Verified ({{ $stats['verified'] }})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Handling'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Handling' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' }}">
-                Handling ({{ $stats['handling'] }})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Resolved'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Resolved' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}">
-                Resolved ({{ $stats['resolved'] }})
-            </a>
-            <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => 'Rejected'])) }}"
-               class="px-3 py-1.5 rounded-full font-medium transition shrink-0 {{ request('status') === 'Rejected' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-700 hover:bg-rose-100' }}">
-                Rejected ({{ $stats['rejected'] }})
-            </a>
+
+            @foreach($statuses as $s)
+                <a href="{{ route('admin.reports.index', array_merge(request()->except(['status', 'page']), ['status' => $s['key']])) }}"
+                   class="shrink-0 rounded-full px-3 py-1.5 font-medium transition {{ request('status') === $s['key'] ? $s['pillOn'] : $s['pillOff'] }}">
+                    {{ $s['label'] }} ({{ $stats[$s['stat']] }})
+                </a>
+            @endforeach
         </div>
 
-        <!-- Form Pencarian & Parameter Filter -->
-        <form method="GET" action="{{ route('admin.reports.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Form pencarian & parameter filter -->
+        <form method="GET" action="{{ route('admin.reports.index') }}" class="grid grid-cols-1 gap-3 p-5 md:grid-cols-12">
             @if(request('status'))
                 <input type="hidden" name="status" value="{{ request('status') }}">
             @endif
 
-            <!-- Keyword Search -->
-            <div class="md:col-span-6 relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" 
-                       name="q" 
-                       value="{{ request('q') }}"
-                       placeholder="Cari ID laporan (LP-XXXX), nama pelapor, lokasi, atau deskripsi..."
-                       class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+            <!-- Keyword -->
+            <div class="relative md:col-span-5">
+                <label for="q" class="sr-only">Cari laporan</label>
+                <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                <input type="text" id="q" name="q" value="{{ request('q') }}"
+                       placeholder="Cari ID (LP-XXXX), pelapor, lokasi, atau deskripsi"
+                       class="{{ $fieldBase }} pl-10 pr-3.5">
             </div>
 
-            <!-- Kategori Dropdown -->
+            <!-- Kategori -->
             <div class="md:col-span-3">
-                <select name="category" 
-                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition text-slate-700">
-                    <option value="all">Semua Kategori</option>
+                <label for="category" class="sr-only">Kategori</label>
+                <select id="category" name="category" class="{{ $fieldBase }} pl-3.5 pr-9">
+                    <option value="all">Semua kategori</option>
                     @foreach($categories as $cat)
-                        <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>
-                            {{ $cat }}
-                        </option>
+                        <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
                     @endforeach
                 </select>
             </div>
 
-            <!-- Tanggal Kejadian -->
+            <!-- Tanggal -->
             <div class="md:col-span-2">
-                <input type="date" 
-                       name="date" 
-                       value="{{ request('date') }}"
-                       class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition text-slate-700">
+                <label for="date" class="sr-only">Tanggal kejadian</label>
+                <input type="date" id="date" name="date" value="{{ request('date') }}" class="{{ $fieldBase }} px-3.5">
             </div>
 
-            <!-- Action Buttons -->
-            <div class="md:col-span-1 flex items-center gap-1.5">
-                <button type="submit" 
-                        title="Terapkan Filter"
-                        class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center">
+            <!-- Aksi -->
+            <div class="flex items-center gap-2 md:col-span-2">
+                <button type="submit" title="Terapkan filter"
+                        class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     <i class="fa-solid fa-filter text-xs"></i>
+                    <span>Filter</span>
                 </button>
                 @if(request()->hasAny(['q', 'category', 'date', 'status']))
-                    <a href="{{ route('admin.reports.index') }}" 
-                       title="Reset Filter"
-                       class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm transition flex items-center justify-center">
+                    <a href="{{ route('admin.reports.index') }}" title="Reset filter"
+                       class="inline-flex items-center justify-center rounded-lg bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
                         <i class="fa-solid fa-rotate-left text-xs"></i>
                     </a>
                 @endif
             </div>
         </form>
-    </div>
+    </section>
 
     <!-- TABEL DAFTAR LAPORAN -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-slate-600">
-                <thead class="bg-slate-50/75 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <table class="min-w-full text-left text-sm text-gray-600">
+                <thead class="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
                     <tr>
-                        <th class="py-3.5 px-4">ID Laporan</th>
-                        <th class="py-3.5 px-4">Pelapor</th>
-                        <th class="py-3.5 px-4">Titik & Zona Lokasi</th>
-                        <th class="py-3.5 px-4 text-center">Bukti Foto</th>
-                        <th class="py-3.5 px-4">Kategori & Air</th>
-                        <th class="py-3.5 px-4">Waktu Kirim</th>
-                        <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">ID laporan</th>
+                        <th scope="col" class="px-5 py-3">Pelapor</th>
+                        <th scope="col" class="px-5 py-3">Titik &amp; zona lokasi</th>
+                        <th scope="col" class="px-5 py-3 text-center">Bukti foto</th>
+                        <th scope="col" class="px-5 py-3">Kategori &amp; air</th>
+                        <th scope="col" class="px-5 py-3">Waktu kirim</th>
+                        <th scope="col" class="px-5 py-3 text-center">Status</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-gray-100">
                     @forelse($reports as $report)
-                        <tr class="hover:bg-slate-50/80 transition group">
-                            <!-- ID Laporan -->
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 text-xs">
+                        <tr class="transition hover:bg-gray-50">
+                            <!-- ID -->
+                            <td class="whitespace-nowrap px-5 py-4">
+                                <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 font-mono text-xs font-semibold text-gray-700 ring-1 ring-inset ring-gray-200">
                                     {{ $report->code }}
                                 </span>
                             </td>
 
-                            <!-- Pelapor & Role -->
-                            <td class="py-3.5 px-4">
-                                <div class="font-semibold text-slate-900 leading-snug">
-                                    {{ $report->user->name ?? 'Anonim' }}
-                                </div>
-                                <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
-                                    <span class="inline-block px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium">
+                            <!-- Pelapor -->
+                            <td class="px-5 py-4">
+                                <div class="font-medium text-gray-900">{{ $report->user->name ?? 'Anonim' }}</div>
+                                <div class="mt-1 flex items-center gap-2 text-xs text-gray-500">
+                                    <span class="inline-flex items-center rounded-md bg-gray-100 px-1.5 py-0.5 font-medium text-gray-600">
                                         {{ $report->user->role ?? 'Warga Tel-U' }}
                                     </span>
-                                    <span>•</span>
                                     <span>{{ $report->user->phone ?? '-' }}</span>
                                 </div>
                             </td>
 
-                            <!-- Titik & Zona Lokasi -->
-                            <td class="py-3.5 px-4 max-w-xs">
-                                <div class="font-medium text-slate-900 truncate" title="{{ $report->title }}">
-                                    {{ $report->title }}
-                                </div>
-                                <div class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                            <!-- Lokasi -->
+                            <td class="max-w-xs px-5 py-4">
+                                <div class="truncate font-medium text-gray-900" title="{{ $report->title }}">{{ $report->title }}</div>
+                                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
                                     @if($report->zone)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                                            <i class="fa-solid fa-triangle-exclamation text-[9px]"></i>
+                                        <span class="inline-flex items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 font-medium text-rose-700 ring-1 ring-inset ring-rose-600/20">
+                                            <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
                                             {{ $report->zone->name }}
                                         </span>
                                     @else
-                                        <span class="text-slate-400 text-xs">Luar Zona Terpetakan</span>
+                                        <span class="text-gray-400">Luar zona terpetakan</span>
                                     @endif
 
                                     @if($report->latitude && $report->longitude)
-                                        <span class="font-mono text-[10px] text-slate-400" title="Koordinat GPS">
-                                            [{{ number_format($report->latitude, 4) }}, {{ number_format($report->longitude, 4) }}]
+                                        <span class="font-mono text-gray-400" title="Koordinat GPS">
+                                            {{ number_format($report->latitude, 4) }}, {{ number_format($report->longitude, 4) }}
                                         </span>
                                     @endif
                                 </div>
                             </td>
 
-                            <!-- Thumbnail Bukti Foto -->
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                <div class="inline-block relative group/thumb">
-                                    <img src="{{ $report->photo_url }}" 
-                                         alt="Foto {{ $report->code }}" 
-                                         class="w-12 h-12 object-cover rounded-xl border border-slate-200 shadow-xs cursor-pointer group-hover/thumb:scale-105 transition">
-                                </div>
+                            <!-- Foto -->
+                            <td class="whitespace-nowrap px-5 py-4 text-center">
+                                <img src="{{ $report->photo_url }}" alt="Foto {{ $report->code }}"
+                                     class="mx-auto h-12 w-12 cursor-pointer rounded-lg object-cover ring-1 ring-inset ring-gray-200 transition hover:scale-105">
                             </td>
 
-                            <!-- Kategori & Ketinggian Air -->
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="inline-block text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+                            <!-- Kategori & air -->
+                            <td class="whitespace-nowrap px-5 py-4">
+                                <span class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
                                     {{ $report->category }}
                                 </span>
-                                <div class="mt-1">
+                                <div class="mt-1.5">
                                     @php $water = $report->water_level_info; @endphp
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $water['badge_class'] }}">
-                                        <span class="w-1.5 h-1.5 rounded-full {{ $water['dot_class'] }}"></span>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium {{ $water['badge_class'] }}">
+                                        <span class="h-1.5 w-1.5 rounded-full {{ $water['dot_class'] }}"></span>
                                         {{ $water['short'] }}
                                     </span>
                                 </div>
                             </td>
 
-                            <!-- Waktu Kirim -->
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <div class="text-xs font-medium text-slate-700">
-                                    {{ $report->created_at->translatedFormat('d M Y') }}
-                                </div>
-                                <div class="text-[11px] text-slate-400">
-                                    {{ $report->created_at->format('H:i') }} WIB
-                                </div>
+                            <!-- Waktu -->
+                            <td class="whitespace-nowrap px-5 py-4">
+                                <div class="text-sm font-medium text-gray-900">{{ $report->created_at->translatedFormat('d M Y') }}</div>
+                                <div class="mt-0.5 text-xs text-gray-500">{{ $report->created_at->format('H:i') }} WIB</div>
                             </td>
 
-                            <!-- Status Badge -->
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            <!-- Status -->
+                            <td class="whitespace-nowrap px-5 py-4 text-center">
                                 @php $badge = $report->status_badge; @endphp
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold {{ $badge['badge_class'] }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot_class'] }}"></span>
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium {{ $badge['badge_class'] }}">
+                                    <span class="h-1.5 w-1.5 rounded-full {{ $badge['dot_class'] }}"></span>
                                     {{ $badge['pill'] }}
                                 </span>
                             </td>
 
-                            <!-- Tombol Aksi -->
-                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <!-- Tinjau / Detail -->
-                                    <a href="{{ route('admin.reports.show', $report) }}" 
-                                       title="Tinjau Detail Laporan"
-                                       class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-semibold text-xs transition border border-emerald-200/80 flex items-center gap-1">
+                            <!-- Aksi -->
+                            <td class="whitespace-nowrap px-5 py-4">
+                                <div class="flex items-center justify-end gap-1">
+                                    <a href="{{ route('admin.reports.show', $report) }}" title="Tinjau detail laporan"
+                                       class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
                                         <i class="fa-solid fa-eye text-xs"></i>
                                         <span>Tinjau</span>
                                     </a>
 
-                                    <!-- Edit -->
-                                    <a href="{{ route('admin.reports.edit', $report) }}" 
-                                       title="Koreksi Data Laporan"
-                                       class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                                    <a href="{{ route('admin.reports.edit', $report) }}" title="Koreksi data laporan"
+                                       class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700">
                                         <i class="fa-solid fa-pen-to-square text-xs"></i>
                                     </a>
 
-                                    <!-- Hapus (Soft Delete) -->
-                                    <form action="{{ route('admin.reports.destroy', $report) }}" 
-                                          method="POST" 
-                                          class="inline"
+                                    <form action="{{ route('admin.reports.destroy', $report) }}" method="POST" class="inline"
                                           onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan {{ $report->code }}? Aksi ini akan dicatat ke audit log.');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" 
-                                                title="Hapus Laporan" 
-                                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                        <button type="submit" title="Hapus laporan"
+                                                class="rounded-lg p-2 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600">
                                             <i class="fa-solid fa-trash-can text-xs"></i>
                                         </button>
                                     </form>
@@ -340,15 +267,16 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center">
-                                <div class="max-w-sm mx-auto text-center space-y-3">
-                                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
+                            <td colspan="8" class="px-5 py-14">
+                                <div class="mx-auto max-w-sm text-center">
+                                    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-xl text-gray-400">
                                         <i class="fa-solid fa-inbox"></i>
-                                    </div>
-                                    <p class="text-sm font-semibold text-slate-700">Tidak ada laporan yang sesuai kriteria</p>
-                                    <p class="text-xs text-slate-400">Silakan sesuaikan kata kunci pencarian atau ubah filter status di bagian atas.</p>
-                                    <a href="{{ route('admin.reports.index') }}" class="inline-block text-xs text-emerald-600 font-semibold hover:underline">
-                                        Reset Semua Filter
+                                    </span>
+                                    <p class="mt-4 text-sm font-semibold text-gray-900">Tidak ada laporan yang sesuai</p>
+                                    <p class="mt-1 text-sm text-gray-500">Ubah kata kunci pencarian atau filter status di atas.</p>
+                                    <a href="{{ route('admin.reports.index') }}"
+                                       class="mt-4 inline-flex items-center rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                                        Reset semua filter
                                     </a>
                                 </div>
                             </td>
@@ -360,12 +288,11 @@
 
         <!-- PAGINATION -->
         @if($reports->hasPages())
-            <div class="p-4 border-t border-slate-200/80 bg-slate-50/50">
+            <div class="border-t border-gray-200 bg-white px-5 py-3">
                 {{ $reports->links() }}
             </div>
         @endif
-    </div>
+    </section>
 
 </div>
 @endsection
-

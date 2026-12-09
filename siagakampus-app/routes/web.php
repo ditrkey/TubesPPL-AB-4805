@@ -1,72 +1,114 @@
 <?php
 
-use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\BroadcastController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\MapController;
-use App\Models\Report;
-use Illuminate\Http\Request;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SOSController;
+use App\Http\Controllers\ZoneController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('admin.dashboard');
-});
+Route::get('/', [DashboardController::class, 'landing'])->name('home');
 
+// Route Autentikasi (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+
+    // Aktifkan jika AuthController menangani register
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+// Route Logout
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware(['auth', 'role:admin|superadmin'])->group(function () {
-    Route::controller(MapController::class)->group(function () {
-        Route::get('/map', 'index')->name('map');
-        Route::get('/map/data', 'data')->name('map.data');
+// Route Terproteksi Login
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
+    Route::post('/sos/trigger', [SOSController::class, 'trigger'])->name('sos.trigger');
+
+    Route::get('/edukasi', [ArticleController::class, 'index'])->name('edukasi.index');
+    Route::get('/edukasi/{article}', [ArticleController::class, 'show'])->name('edukasi.show');
+
+    Route::controller(ProfileController::class)->prefix('profile')->name('profile.')->group(function () {
+        Route::get('/', 'edit')->name('edit');
+        Route::patch('/', 'update')->name('update');
+        Route::delete('/', 'destroy')->name('destroy');
     });
 
-    // Inventaris (index, store, update stok, pemakaian, dan titik peta)
-    Route::get('/inventaris', [InventoryController::class, 'index'])->name('inventories.index');
-    Route::post('/inventaris', [InventoryController::class, 'store'])->name('inventories.store');
-    Route::patch('/inventaris/items/{item}', [InventoryController::class, 'updateStock'])->name('inventories.items.update');
-    Route::post('/inventaris/{inventory}/usage', [InventoryController::class, 'storeUsage'])->name('inventories.usage.store');
-    Route::get('/inventaris/map-points', [InventoryController::class, 'getMapPoints'])->name('inventories.map-points');
+    Route::middleware(['role:admin|superadmin'])->group(function () {
+        Route::controller(MapController::class)->group(function () {
+            Route::get('/map', 'index')->name('map');
+            Route::get('/map/data', 'data')->name('map.data');
+        });
 
-    // Admin Dashboard & Reports
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', function (Request $request) {
-            $stats = [
-                'total' => Report::count(),
-                'pending' => Report::where('status', 'pending')->count(),
-                'processed' => Report::where('status', 'processed')->count(),
-                'resolved' => Report::where('status', 'resolved')->count(),
-            ];
+        Route::controller(InventoryController::class)->prefix('inventaris')->name('inventories.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::patch('/items/{item}', 'updateStock')->name('items.update');
+            Route::post('/{inventory}/usage', 'storeUsage')->name('usage.store');
+            Route::get('/map-points', 'getMapPoints')->name('map-points');
+        });
 
-            $categories = collect();
+        Route::prefix('admin')->name('admin.')->group(function () {
+            Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-            $reports = Report::query()
-                ->when($request->filled('status') && $request->status !== 'all', function ($q) use ($request) {
-                    $q->where('status', $request->status);
-                })
-                ->when($request->filled('search'), function ($q) use ($request) {
-                    $search = $request->search;
-                    $q->where(function ($sub) use ($search) {
-                        $sub->where('location', 'like', "%{$search}%")
-                            ->orWhere('description', 'like', "%{$search}%");
-                    });
-                })
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
+            Route::patch('/reports/{report}/status', [ReportController::class, 'updateStatus'])->name('reports.updateStatus');
+            Route::resource('reports', ReportController::class);
 
-            $filters = $request->only(['search', 'category', 'status']);
+            Route::patch('/sos/{sos}/status', [SOSController::class, 'updateStatus'])->name('sos.updateStatus');
+            Route::patch('/parking/{parking}/status', [AdminController::class, 'updateParkingStatus'])->name('parking.updateStatus');
+            Route::post('/broadcast', [AdminController::class, 'sendBroadcast'])->name('broadcast.send');
 
-            return view('admin.dashboard', compact('stats', 'categories', 'reports', 'filters'));
-        })->name('dashboard');
+            Route::get('/zones', [ZoneController::class, 'index'])->name('zones.index');
+            Route::patch('/zones/{zone}/risk', [ZoneController::class, 'updateRisk'])->name('zones.updateRisk');
+            Route::post('zones', [ZoneController::class, 'store'])->name('zones.store');
+            Route::delete('zones/{zone}', [ZoneController::class, 'destroy'])->name('zones.destroy');
 
-        Route::patch('reports/{report}/status', [ReportController::class, 'updateStatus'])
-            ->name('reports.update-status');
+            Route::controller(AssignmentController::class)->prefix('assignments')->name('assignments.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::patch('/{assignment}/complete', 'complete')->name('complete');
+                Route::delete('/{assignment}', [AssignmentController::class, 'destroy'])->name('destroy');
+            });
 
-        Route::resource('reports', ReportController::class);
+            Route::get('/inventories', [InventoryController::class, 'index'])->name('inventories.index');
+            Route::post('/inventories', [InventoryController::class, 'store'])->name('inventories.store');
+
+            Route::controller(BroadcastController::class)->prefix('broadcast')->name('broadcast.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('send');
+            });
+
+            Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store');
+            Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
+            Route::patch('/articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
+            Route::delete('/articles/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy');
+
+            Route::controller(AdminController::class)->prefix('audit-logs')->name('audit-logs.')->group(function () {
+                Route::get('/', 'auditLogs')->name('index');
+                Route::post('/', 'storeAuditLog')->name('store');
+                Route::patch('/{auditLog}', 'updateAuditLog')->name('update');
+                Route::delete('/{auditLog}', 'destroyAuditLog')->name('destroy');
+            });
+        });
+
+        Route::middleware(['role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+            Route::controller(AdminController::class)->prefix('users')->name('users.')->group(function () {
+                Route::get('/', 'users')->name('index');
+                Route::post('/', 'storeUser')->name('store');
+                Route::patch('/{user}/role', 'updateUserRole')->name('updateRole');
+                Route::delete('/{user}', 'destroyUser')->name('destroy');
+            });
+        });
     });
 });

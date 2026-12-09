@@ -18,8 +18,8 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
-            $table->string('phone');
-            $table->enum('role', ['Warga Tel-U', 'Admin', 'Superadmin'])->default('Admin');
+            $table->string('phone')->nullable();
+            $table->enum('role', ['warga', 'admin', 'superadmin'])->default('warga');
             $table->timestamps();
             $table->softDeletes();
         });
@@ -45,8 +45,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };

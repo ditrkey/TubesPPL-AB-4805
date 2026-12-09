@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InventoryUsage extends Model
 {
@@ -20,17 +21,24 @@ class InventoryUsage extends Model
         'photo_path',
     ];
 
-    public function inventory()
+    protected function casts(): array
+    {
+        return [
+            'jumlah_diambil' => 'integer',
+        ];
+    }
+
+    public function inventory(): BelongsTo
     {
         return $this->belongsTo(Inventory::class);
     }
 
-    public function item()
+    public function item(): BelongsTo
     {
         return $this->belongsTo(InventoryItem::class, 'inventory_item_id');
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

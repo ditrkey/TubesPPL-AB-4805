@@ -11,7 +11,7 @@ class CheckRole
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
@@ -40,7 +40,7 @@ class CheckRole
             }
         }
 
-        // Standard role column check (e.g. 'Admin', 'Superadmin', 'Warga Tel-U')
+        // Standard role column check. Stored roles are normalized to lowercase.
         $userRole = strtolower($user->role ?? '');
         if (in_array($userRole, $allowedRoles, true)) {
             return $next($request);
@@ -49,4 +49,3 @@ class CheckRole
         abort(403, 'Akses ditolak: Anda tidak memiliki wewenang (Role) untuk mengakses modul pengelola ini.');
     }
 }
-

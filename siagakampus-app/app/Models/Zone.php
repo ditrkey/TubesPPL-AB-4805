@@ -20,12 +20,32 @@ class Zone extends Model
         'boundary',
     ];
 
+    public function setRiskLevelAttribute(string $value): void
+    {
+        $normalized = strtolower(trim($value));
+        $this->attributes['risk_level'] = in_array($normalized, ['rendah', 'sedang', 'tinggi'], true)
+            ? $normalized
+            : 'rendah';
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'deleted_at' => 'datetime',
+        ];
+    }
+
     /**
      * Reports associated with this flood risk zone.
      */
     public function reports(): HasMany
     {
         return $this->hasMany(Report::class, 'zone_id');
+    }
+
+    public function parkingZones(): HasMany
+    {
+        return $this->hasMany(ParkingZone::class, 'zone_id');
     }
 
     /**
@@ -49,4 +69,3 @@ class Zone extends Model
         };
     }
 }
-

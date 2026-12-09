@@ -1,3 +1,54 @@
+@php
+    $icons = [
+        'home'      => '<path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />',
+        'file'      => '<path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M9 14v.01M12 14v.01M15 14v.01" />',
+        'pin'       => '<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" />',
+        'parking'   => '<circle cx="12" cy="12" r="9" /><path d="M9 16v-8h4a2 2 0 0 1 0 4h-4" />',
+        'route'     => '<path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" />',
+        'users'     => '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" />',
+        'tool'      => '<path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5" />',
+        'chart'     => '<path d="M4 19l16 0" /><path d="M4 15l4 -6l4 2l4 -5l4 4" />',
+        'broadcast' => '<path d="M18 8a3 3 0 0 1 0 6" /><path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" /><path d="M12 8h0l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />',
+        'map'       => '<path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" /><path d="M9 4v13" /><path d="M15 7v13" />',
+        'clipboard' => '<path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><rect x="9" y="3" width="6" height="4" rx="2" />',
+        'cloud'     => '<path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" />',
+    ];
+
+    // Satu sumber kebenaran untuk menu. `match` = pola nama route untuk menandai menu aktif
+    // (null = belum punya halaman sendiri, tidak pernah menyala).
+    $topItems = [
+        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => route('admin.dashboard'), 'match' => 'admin.dashboard', 'icon' => 'home', 'badge' => null],
+    ];
+
+    $groups = [
+        [
+            'key' => 'managements', 'label' => 'Managements', 'icon' => 'clipboard',
+            'items' => [
+                ['key' => 'report',     'label' => 'Flood Report',     'href' => route('admin.reports.index'),                  'match' => 'admin.reports.*',     'icon' => 'file',    'badge' => '18'],
+                ['key' => 'zones',      'label' => 'Flood Zone',       'href' => route('admin.zones.index'),                    'match' => 'admin.zones.*',       'icon' => 'pin',     'badge' => '64'],
+                // Parking Zone & Broadcast satu halaman dengan Dashboard; dibedakan lewat #hash (lihat isActive di bawah)
+                ['key' => 'parkzone',   'label' => 'Parking Zone',     'href' => route('admin.dashboard') . '#parking-zones',   'match' => 'admin.dashboard',     'icon' => 'parking', 'badge' => '64'],
+                // TODO: ganti href dan match ke route evakuasi sendiri; sementara memakai route assignments
+                ['key' => 'evacuation', 'label' => 'Evacuation Route', 'href' => route('admin.assignments.index'),              'match' => null,                  'icon' => 'route',   'badge' => '64'],
+                ['key' => 'assignment', 'label' => 'SAR Assignment',   'href' => route('admin.assignments.index'),              'match' => 'admin.assignments.*', 'icon' => 'users',   'badge' => '7'],
+                ['key' => 'tools',      'label' => 'SAR Tools',        'href' => route('inventories.index'),                    'match' => 'inventories.*',       'icon' => 'tool',    'badge' => '18'],
+            ],
+        ],
+        [
+            'key' => 'weather', 'label' => 'Weather', 'icon' => 'cloud',
+            'items' => [
+                ['key' => 'weatherstat', 'label' => 'Statistics',   'href' => route('map'),                        'match' => null,  'icon' => 'chart',     'badge' => '18'],
+                ['key' => 'broadcast',   'label' => 'Broadcast',    'href' => route('admin.broadcast.index') . '#broadcast',      'match' => 'admin.dashboard', 'icon' => 'broadcast', 'badge' => '64'],
+                ['key' => 'map',         'label' => 'Realtime Map', 'href' => route('map'),                                 'match' => 'map', 'icon' => 'map',       'badge' => '64'],
+            ],
+        ],
+    ];
+
+    // Cari menu aktif berdasarkan route. Dashboard ada paling awal, jadi menang untuk halaman admin.dashboard;
+    // Parking Zone & Broadcast diputuskan di sisi browser lewat #hash.
+    $allItems  = collect($topItems)->merge(collect($groups)->pluck('items')->flatten(1));
+    $activeKey = $allItems->first(fn ($i) => $i['match'] && request()->routeIs($i['match']))['key'] ?? '';
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,16 +62,22 @@
     <div
         x-data="{
             open: false,
-            sections: {
-                managements: {{ request()->routeIs('admin.reports.*', 'inventories.*') ? 'true' : 'true' }},
-                weather: {{ request()->routeIs('map') ? 'true' : 'false' }},
-                roles: false,
-            },
             search: '',
-            active: '{{ request()->routeIs('admin.reports.*') ? 'report' : (request()->routeIs('inventories.*') ? 'tools' : (request()->routeIs('map') ? 'map' : 'overview')) }}',
+            sections: {
+                managements: true,
+                weather: {{ in_array($activeKey, ['map', 'weatherstat']) ? 'true' : 'false' }} || window.location.hash === '#broadcast',
+            },
+            route: '{{ $activeKey }}',
+            hash: window.location.hash,
+            hashKeys: { '#parking-zones': 'parkzone', '#broadcast': 'broadcast' },
+            isActive(key) {
+                if (this.route !== 'dashboard') return this.route === key;
+                return (this.hashKeys[this.hash] || 'dashboard') === key;
+            },
         }"
         @sidebar-toggle.window="open = !open"
         @keydown.escape.window="open = false"
+        @hashchange.window="hash = window.location.hash"
         class="relative min-h-screen lg:flex bg-white dark:bg-zinc-900"
     >
         <!-- Mobile top bar -->
@@ -117,237 +174,67 @@
             </div>
 
             <!-- Nav -->
-            <nav class="flex-1 px-2 lg:px-3 pb-6 overflow-y-auto">
+            <nav class="flex-1 px-2 lg:px-3 pb-6 overflow-y-auto" aria-label="Main navigation">
                 <ul class="space-y-1">
-                    <li>
-                        <a
-                            href="{{ url('/') }}"
-                            @click="active = 'overview'"
-                            class="w-full h-9 px-3 rounded-md flex items-center gap-2 text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                            :class="active === 'overview' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                <path d="M5 12l-2 0l9 -9l9 9l-2 0" />
-                                <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
-                                <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
-                            </svg>
-                            <span>Dashboard</span>
-                        </a>
-                    </li>
+                    {{-- Menu tingkat atas --}}
+                    @foreach($topItems as $item)
+                        <li>
+                            <a
+                                href="{{ $item['href'] }}"
+                                :aria-current="isActive('{{ $item['key'] }}') ? 'page' : false"
+                                class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
+                                :class="isActive('{{ $item['key'] }}') ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
+                            >
+                                <span class="flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">{!! $icons[$item['icon']] !!}</svg>
+                                    <span>{{ $item['label'] }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
 
-                    <!-- Managements collapsible -->
-                    <li class="pt-2 mt-2 border-t border-zinc-100 dark:border-zinc-800">
-                        <button
-                            type="button"
-                            class="w-full h-9 px-3 rounded-md flex items-center justify-between text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5"
-                            @click="sections.managements = !sections.managements"
-                            :aria-expanded="sections.managements"
-                        >
-                            <span class="flex items-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                    <path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" />
-                                    <rect x="9" y="3" width="6" height="4" rx="2" />
+                    {{-- Grup menu yang bisa dilipat --}}
+                    @foreach($groups as $group)
+                        <li class="pt-2 mt-2 border-t border-zinc-100 dark:border-zinc-800">
+                            <button
+                                type="button"
+                                class="w-full h-9 px-3 rounded-md flex items-center justify-between text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5"
+                                @click="sections.{{ $group['key'] }} = !sections.{{ $group['key'] }}"
+                                :aria-expanded="sections.{{ $group['key'] }}"
+                            >
+                                <span class="flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">{!! $icons[$group['icon']] !!}</svg>
+                                    <span>{{ $group['label'] }}</span>
+                                </span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-zinc-500 dark:text-zinc-400 transition-transform duration-200 shrink-0" :class="sections.{{ $group['key'] }} ? 'rotate-90' : ''">
+                                    <path d="M9 6l6 6l-6 6" />
                                 </svg>
-                                <span>Managements</span>
-                            </span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-zinc-500 dark:text-zinc-400 transition-transform duration-200 shrink-0" :class="sections.managements ? 'rotate-90' : ''">
-                                <path d="M9 6l6 6l-6 6" />
-                            </svg>
-                        </button>
+                            </button>
 
-                        <div x-show="sections.managements" x-cloak x-collapse>
-                            <ul class="mt-1 pl-2 space-y-1">
-                                <li>
-                                    <a
-                                        href="{{ route('admin.reports.index') }}"
-                                        @click="active = 'report'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'report' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>Flood Report</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">18</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a
-                                        href="#_"
-                                        @click="active = 'floodzone'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'floodzone' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>Flood Zone</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">64</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a
-                                        href="#_"
-                                        @click="active = 'parkzone'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'parkzone' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>Parking Zone</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">64</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a
-                                        href="#_"
-                                        @click="active = 'evacuation'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'evacuation' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>Evacuation Route</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">64</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a
-                                        href="#_"
-                                        @click="active = 'assignment'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'assignment' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>SAR Assignment</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">7</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a
-                                        href="{{ route('inventories.index') }}"
-                                        @click="active = 'tools'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'tools' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>SAR Tools</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">18</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <!-- Weather collapsible -->
-                    <li class="pt-2 mt-2 border-t border-zinc-100 dark:border-zinc-800">
-                        <button
-                            type="button"
-                            class="w-full h-9 px-3 rounded-md flex items-center justify-between text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5"
-                            @click="sections.weather = !sections.weather"
-                            :aria-expanded="sections.weather"
-                        >
-                            <span class="flex items-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                    <path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" />
-                                    <rect x="9" y="3" width="6" height="4" rx="2" />
-                                </svg>
-                                <span>Weather</span>
-                            </span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-zinc-500 dark:text-zinc-400 transition-transform duration-200 shrink-0" :class="sections.weather ? 'rotate-90' : ''">
-                                <path d="M9 6l6 6l-6 6" />
-                            </svg>
-                        </button>
-
-                        <div x-show="sections.weather" x-cloak x-collapse>
-                            <ul class="mt-1 pl-2 space-y-1">
-                                <li>
-                                    <a
-                                        href="#_"
-                                        @click="active = 'weatherstat'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'weatherstat' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>Statistics</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">18</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a
-                                        href="#_"
-                                        @click="active = 'broadcast'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'broadcast' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>Broadcast</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">64</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a
-                                        href="{{ route('map') }}"
-                                        @click="active = 'map'"
-                                        class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
-                                        :class="active === 'map' ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
-                                    >
-                                        <span class="flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
-                                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                <path d="M9 14v.01M12 14v.01M15 14v.01" />
-                                            </svg>
-                                            <span>Realtime Map</span>
-                                        </span>
-                                        <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">64</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
+                            <div x-show="sections.{{ $group['key'] }}" x-cloak x-collapse>
+                                <ul class="mt-1 pl-2 space-y-1">
+                                    @foreach($group['items'] as $item)
+                                        <li>
+                                            <a
+                                                href="{{ $item['href'] }}"
+                                                :aria-current="isActive('{{ $item['key'] }}') ? 'page' : false"
+                                                class="flex items-center justify-between h-9 px-3 rounded-md text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
+                                                :class="isActive('{{ $item['key'] }}') ? 'bg-zinc-100 text-zinc-900 font-medium dark:bg-white/10 dark:text-white' : 'text-zinc-700 dark:text-zinc-300'"
+                                            >
+                                                <span class="flex items-center gap-2">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">{!! $icons[$item['icon']] !!}</svg>
+                                                    <span>{{ $item['label'] }}</span>
+                                                </span>
+                                                @if($item['badge'])
+                                                    <span class="text-[0.70rem] px-1.5 py-0.5 rounded bg-white text-zinc-900 border border-zinc-200 dark:bg-white/10 dark:text-white dark:border-white/10">{{ $item['badge'] }}</span>
+                                                @endif
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </li>
+                    @endforeach
                 </ul>
             </nav>
 
@@ -360,12 +247,12 @@
                             All services operational. Last updated 5 min ago.
                         </p>
                         <div class="mt-2.5 flex items-center justify-between">
-                            <button
-                                type="button"
-                                class="h-8 px-3 rounded-md bg-white text-zinc-900 text-xs font-medium border border-zinc-200 hover:bg-zinc-100 dark:bg-white/10 dark:text-white dark:border-white/10 dark:hover:bg-white/15"
+                            <a
+                                href="{{ route('admin.dashboard') }}"
+                                class="h-8 px-3 inline-flex items-center rounded-md bg-white text-zinc-900 text-xs font-medium border border-zinc-200 hover:bg-zinc-100 dark:bg-white/10 dark:text-white dark:border-white/10 dark:hover:bg-white/15"
                             >
                                 View dashboard
-                            </button>
+                            </a>
                             <div class="flex items-center gap-1.5">
                                 <span class="size-2 rounded-full bg-emerald-500"></span>
                                 <span class="text-xs text-zinc-600 dark:text-zinc-300">Online</span>
@@ -403,14 +290,14 @@
                             class="absolute left-0 right-0 bottom-full mb-2 z-50 rounded-xl bg-white dark:bg-zinc-900 shadow-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden"
                         >
                             <div class="p-2 text-sm">
-                                <a href="#_" class="flex items-center gap-2 h-9 px-2.5 rounded-md text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5">
+                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 h-9 px-2.5 rounded-md text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
                                         <circle cx="12" cy="12" r="9" />
                                         <path d="M12 9h.01M11 12h1v4h1" />
                                     </svg>
                                     <span>View profile</span>
                                 </a>
-                                <a href="#_" class="flex items-center gap-2 h-9 px-2.5 rounded-md text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5">
+                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 h-9 px-2.5 rounded-md text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
                                         <circle cx="12" cy="12" r="3" />
                                         <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
