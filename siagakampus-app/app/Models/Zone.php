@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +20,21 @@ class Zone extends Model
         'boundary',
     ];
 
+    public function setRiskLevelAttribute(string $value): void
+    {
+        $normalized = strtolower(trim($value));
+        $this->attributes['risk_level'] = in_array($normalized, ['rendah', 'sedang', 'tinggi'], true)
+            ? $normalized
+            : 'rendah';
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'deleted_at' => 'datetime',
+        ];
+    }
+
     /**
      * Ambil semua zona aktif beserta WKT boundary-nya secara aman di MariaDB/MySQL.
      */
@@ -33,6 +49,11 @@ class Zone extends Model
             'updated_at',
             DB::raw('ST_AsText(boundary) as boundary_wkt'),
         ]);
+    }
+
+    public function parkingZones(): HasMany
+    {
+        return $this->hasMany(ParkingZone::class, 'zone_id');
     }
 
     /**

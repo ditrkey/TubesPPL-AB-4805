@@ -7,6 +7,7 @@ use App\Models\Zone;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class ZonaRuteTimLapanganSeeder extends Seeder
 {
@@ -25,28 +26,28 @@ class ZonaRuteTimLapanganSeeder extends Seeder
                 'email' => 'nizam.timlapangan@telkomuniversity.ac.id',
                 'password' => Hash::make('password123'),
                 'phone' => '081234567801',
-                'role' => 'Admin',
+                'role' => 'admin',
             ],
             [
                 'name' => 'Budi Santoso (Tim Evakuasi A)',
                 'email' => 'budi.evakuasi@telkomuniversity.ac.id',
                 'password' => Hash::make('password123'),
                 'phone' => '081234567802',
-                'role' => 'Admin',
+                'role' => 'admin',
             ],
             [
                 'name' => 'Rina Kartika (Tim Logistik & Pompa)',
                 'email' => 'rina.lapangan@telkomuniversity.ac.id',
                 'password' => Hash::make('password123'),
                 'phone' => '081234567803',
-                'role' => 'Admin',
+                'role' => 'admin',
             ],
             [
                 'name' => 'Dika Pratama (Warga Tel-U)',
                 'email' => 'dika.warga@student.telkomuniversity.ac.id',
                 'password' => Hash::make('password123'),
                 'phone' => '081234567804',
-                'role' => 'Warga Tel-U',
+                'role' => 'warga',
             ],
         ];
 
@@ -69,25 +70,61 @@ class ZonaRuteTimLapanganSeeder extends Seeder
         $wargaId = $userIds['dika.warga@student.telkomuniversity.ac.id'];
 
         // 2. Pastikan ada data inventaris peralatan lapangan (diperlukan FK inventory_id)
-        $sampleInventories = [
-            ['item_name' => 'Perahu Karet Evakuasi (Kapasitas 6 Orang)', 'category' => 'Evakuasi Air', 'quantity' => 3, 'condition_status' => 'baik'],
-            ['item_name' => 'Pompa Penyedot Air Portabel 5HP', 'category' => 'Drainase', 'quantity' => 5, 'condition_status' => 'baik'],
-            ['item_name' => 'Paket Jas Hujan, Boots & Pelampung', 'category' => 'APD Lapangan', 'quantity' => 20, 'condition_status' => 'baik'],
-            ['item_name' => 'Barikade & Rambu Pengalihan Jalan Banjir', 'category' => 'Pengamanan Rute', 'quantity' => 12, 'condition_status' => 'baik'],
-            ['item_name' => 'Kotak P3K & Senter Darurat Anti-Air', 'category' => 'Medis Darurat', 'quantity' => 8, 'condition_status' => 'baik'],
-        ];
-
         $inventoryIds = [];
-        foreach ($sampleInventories as $inv) {
-            $existing = DB::table('inventories')->where('item_name', $inv['item_name'])->first();
-            if ($existing) {
-                $inventoryIds[] = $existing->id;
-            } else {
-                $inventoryIds[] = DB::table('inventories')->insertGetId(array_merge($inv, [
-                    'user_id' => $koordinatorId,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]));
+        if (Schema::hasTable('inventory_locations')) {
+            $sampleLocations = [
+                ['lokasi' => 'Posko Evakuasi Gedung Bangkit (Perahu Karet & APD)', 'location_type' => 'gedung', 'latitude' => -6.9740, 'longitude' => 107.6306, 'items' => [['atribut' => 'Perahu Karet', 'jumlah' => 3], ['atribut' => 'Pelampung/Life Jacket', 'jumlah' => 20]]],
+                ['lokasi' => 'Gudang K3L Masjid Syamsul Ulum (Pompa & P3K)', 'location_type' => 'gedung', 'latitude' => -6.9733, 'longitude' => 107.6326, 'items' => [['atribut' => 'Kotak P3K', 'jumlah' => 8], ['atribut' => 'Obat-obatan', 'jumlah' => 15]]],
+                ['lokasi' => 'Posko Lapangan TULT (Barikade & Dayung)', 'location_type' => 'gedung', 'latitude' => -6.9693, 'longitude' => 107.6282, 'items' => [['atribut' => 'Dayung', 'jumlah' => 6], ['atribut' => 'Masker', 'jumlah' => 50]]],
+                ['lokasi' => 'Posko TUCH (Logistik & Air Mineral)', 'location_type' => 'gedung', 'latitude' => -6.9756, 'longitude' => 107.6311, 'items' => [['atribut' => 'Air Mineral', 'jumlah' => 40], ['atribut' => 'Selimut', 'jumlah' => 25]]],
+                ['lokasi' => 'Posko Asrama Putra (Tim Tanggap Cepat)', 'location_type' => 'lapangan', 'latitude' => -6.9772, 'longitude' => 107.6334, 'items' => [['atribut' => 'Kotak P3K', 'jumlah' => 5], ['atribut' => 'Perban', 'jumlah' => 20]]],
+            ];
+
+            foreach ($sampleLocations as $loc) {
+                $existing = DB::table('inventory_locations')->where('lokasi', $loc['lokasi'])->first();
+                if ($existing) {
+                    $locId = $existing->id;
+                } else {
+                    $locId = DB::table('inventory_locations')->insertGetId([
+                        'user_id' => $koordinatorId,
+                        'lokasi' => $loc['lokasi'],
+                        'location_type' => $loc['location_type'],
+                        'latitude' => $loc['latitude'],
+                        'longitude' => $loc['longitude'],
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+
+                foreach ($loc['items'] as $item) {
+                    DB::table('inventory_items')->updateOrInsert(
+                        ['inventory_id' => $locId, 'atribut' => $item['atribut']],
+                        ['jumlah' => $item['jumlah'], 'updated_by' => $koordinatorId, 'created_at' => $now, 'updated_at' => $now]
+                    );
+                }
+
+                $inventoryIds[] = $locId;
+            }
+        } elseif (Schema::hasTable('inventories')) {
+            $sampleInventories = [
+                ['item_name' => 'Perahu Karet Evakuasi (Kapasitas 6 Orang)', 'category' => 'Evakuasi Air', 'quantity' => 3, 'condition_status' => 'baik'],
+                ['item_name' => 'Pompa Penyedot Air Portabel 5HP', 'category' => 'Drainase', 'quantity' => 5, 'condition_status' => 'baik'],
+                ['item_name' => 'Paket Jas Hujan, Boots & Pelampung', 'category' => 'APD Lapangan', 'quantity' => 20, 'condition_status' => 'baik'],
+                ['item_name' => 'Barikade & Rambu Pengalihan Jalan Banjir', 'category' => 'Pengamanan Rute', 'quantity' => 12, 'condition_status' => 'baik'],
+                ['item_name' => 'Kotak P3K & Senter Darurat Anti-Air', 'category' => 'Medis Darurat', 'quantity' => 8, 'condition_status' => 'baik'],
+            ];
+
+            foreach ($sampleInventories as $inv) {
+                $existing = DB::table('inventories')->where('item_name', $inv['item_name'])->first();
+                if ($existing) {
+                    $inventoryIds[] = $existing->id;
+                } else {
+                    $inventoryIds[] = DB::table('inventories')->insertGetId(array_merge($inv, [
+                        'user_id' => $koordinatorId,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]));
+                }
             }
         }
 
@@ -108,13 +145,18 @@ class ZonaRuteTimLapanganSeeder extends Seeder
 
         $sosId = DB::table('sos_alerts')->value('id');
         if (!$sosId) {
-            $sosId = DB::table('sos_alerts')->insertGetId([
+            $sosPayload = [
                 'user_id' => $wargaId,
                 'location' => DB::raw("ST_GeomFromText('POINT(107.6323 -6.9702)')"),
                 'status' => 'dispatched',
                 'created_at' => $now,
                 'updated_at' => $now,
-            ]);
+            ];
+            if (Schema::hasColumn('sos_alerts', 'latitude')) {
+                $sosPayload['latitude'] = -6.9702;
+                $sosPayload['longitude'] = 107.6323;
+            }
+            $sosId = DB::table('sos_alerts')->insertGetId($sosPayload);
         }
 
         // 4. Seed 5 Zona Banjir realistis di area Kampus Telkom University

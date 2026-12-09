@@ -4,7 +4,7 @@
 
 @php
     $role = strtolower(auth()->user()->role ?? '');
-    $canManageInventory = auth()->check() && in_array($role, ['admin', 'dosen', 'superadmin']);
+    $canManageInventory = auth()->check() && in_array(strtolower($role), ['admin', 'superadmin'], true);
 @endphp
 
 @push('styles')

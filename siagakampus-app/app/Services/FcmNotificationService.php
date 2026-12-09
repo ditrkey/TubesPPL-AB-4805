@@ -28,7 +28,7 @@ class FcmNotificationService
 
         $body = match ($newStatus) {
             'Resolved' => "Laporan genangan Anda (#{$report->code} - {$report->title}) telah berhasil ditangani oleh tim lapangan.",
-            'Rejected' => "Laporan (#{$report->code}) ditolak. Alasan: " . ($reason ?? 'Tidak memenuhi kriteria validasi.'),
+            'Rejected' => "Laporan (#{$report->code}) ditolak. Alasan: ".($reason ?? 'Tidak memenuhi kriteria validasi.'),
             'Handling' => "Petugas tanggap darurat telah dikerahkan ke lokasi (#{$report->code}).",
             'Verified' => "Laporan (#{$report->code}) valid dan masuk dalam antrian penanganan.",
             default => "Status laporan (#{$report->code}) berubah menjadi {$newStatus}.",
@@ -53,7 +53,7 @@ class FcmNotificationService
         if ($fcmServerKey && $fcmToken) {
             try {
                 $response = Http::withHeaders([
-                    'Authorization' => 'key=' . $fcmServerKey,
+                    'Authorization' => 'key='.$fcmServerKey,
                     'Content-Type' => 'application/json',
                 ])->timeout(5)->post('https://fcm.googleapis.com/fcm/send', [
                     'to' => $fcmToken,
@@ -61,7 +61,7 @@ class FcmNotificationService
                         'title' => $title,
                         'body' => $body,
                         'icon' => asset('icons/icon-192x192.png'),
-                        'click_action' => url('/reports/' . $report->id),
+                        'click_action' => url('/reports/'.$report->id),
                     ],
                     'data' => [
                         'report_id' => (string) $report->id,
@@ -73,7 +73,8 @@ class FcmNotificationService
 
                 return $response->successful();
             } catch (\Throwable $e) {
-                Log::warning('[FCM Send Error] ' . $e->getMessage());
+                Log::warning('[FCM Send Error] '.$e->getMessage());
+
                 return false;
             }
         }
@@ -82,4 +83,3 @@ class FcmNotificationService
         return true;
     }
 }
-

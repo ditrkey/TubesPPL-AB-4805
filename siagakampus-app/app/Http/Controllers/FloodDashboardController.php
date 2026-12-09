@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Zone;
 use App\Services\FloodRoutingService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -30,17 +31,30 @@ class FloodDashboardController extends Controller
         $roads = $this->routingService->evaluateRoads($zones);
         $assemblyPoints = $this->routingService->getAssemblyPoints($zones);
 
-        $assignments = DB::table('field_assignments as fa')
-            ->leftJoin('users as u', 'u.id', '=', 'fa.user_id')
-            ->leftJoin('inventories as inv', 'inv.id', '=', 'fa.inventory_id')
-            ->select([
-                'fa.*',
-                'u.name as officer_name',
-                'u.phone as officer_phone',
-                'inv.item_name as inventory_name',
-            ])
-            ->orderByDesc('fa.updated_at')
-            ->get();
+        $useLocationsTable = Schema::hasTable('inventory_locations');
+
+        $assignmentsQuery = DB::table('field_assignments as fa')
+            ->leftJoin('users as u', 'u.id', '=', 'fa.user_id');
+
+        if ($useLocationsTable) {
+            $assignmentsQuery->leftJoin('inventory_locations as inv', 'inv.id', '=', 'fa.inventory_id')
+                ->select([
+                    'fa.*',
+                    'u.name as officer_name',
+                    'u.phone as officer_phone',
+                    'inv.lokasi as inventory_name',
+                ]);
+        } else {
+            $assignmentsQuery->leftJoin('inventories as inv', 'inv.id', '=', 'fa.inventory_id')
+                ->select([
+                    'fa.*',
+                    'u.name as officer_name',
+                    'u.phone as officer_phone',
+                    'inv.item_name as inventory_name',
+                ]);
+        }
+
+        $assignments = $assignmentsQuery->orderByDesc('fa.updated_at')->get();
 
         $officerWorkload = DB::table('field_assignments as fa')
             ->join('users as u', 'u.id', '=', 'fa.user_id')
@@ -96,12 +110,19 @@ class FloodDashboardController extends Controller
     {
         $zones = Zone::withBoundaryText()->get()->map(fn (Zone $z) => $z->toSpatialArray())->values()->all();
         $roads = $this->routingService->evaluateRoads($zones);
-        $assignments = DB::table('field_assignments as fa')
-            ->leftJoin('users as u', 'u.id', '=', 'fa.user_id')
-            ->leftJoin('inventories as inv', 'inv.id', '=', 'fa.inventory_id')
-            ->select(['fa.id', 'u.name as officer_name', 'inv.item_name', 'fa.instruction', 'fa.status', 'fa.updated_at'])
-            ->orderByDesc('fa.updated_at')
-            ->get();
+        $useLocationsTable = Schema::hasTable('inventory_locations');
+        $assignmentsQuery = DB::table('field_assignments as fa')
+            ->leftJoin('users as u', 'u.id', '=', 'fa.user_id');
+
+        if ($useLocationsTable) {
+            $assignmentsQuery->leftJoin('inventory_locations as inv', 'inv.id', '=', 'fa.inventory_id')
+                ->select(['fa.id', 'u.name as officer_name', 'inv.lokasi as item_name', 'fa.instruction', 'fa.status', 'fa.updated_at']);
+        } else {
+            $assignmentsQuery->leftJoin('inventories as inv', 'inv.id', '=', 'fa.inventory_id')
+                ->select(['fa.id', 'u.name as officer_name', 'inv.item_name', 'fa.instruction', 'fa.status', 'fa.updated_at']);
+        }
+
+        $assignments = $assignmentsQuery->orderByDesc('fa.updated_at')->get();
 
         $filename = 'laporan-siagakampus-zona-rute-tim-' . now()->format('Ymd-His') . '.csv';
 

@@ -136,8 +136,7 @@
                         type="submit"
                         class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-stone-50 font-semibold text-sm shadow-2xs transition flex items-center justify-center gap-2 cursor-pointer"
                     >
-                        <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
-                        <span>Masuk ke Dashboard</span>
+                        <span>Masuk ke Dash board</span>
                     </button>
                 </form>
 

@@ -20,6 +20,15 @@ class Report extends Model
     protected $fillable = [
         'user_id',
         'zone_id',
+        'nama',
+        'nim',
+        'jurusan',
+        'lokasi',
+        'location_type',
+        'latitude',
+        'longitude',
+        'pengaduan',
+        'water_depth_cm',
         'title',
         'category',
         'water_level',
@@ -30,9 +39,26 @@ class Report extends Model
         'rejection_reason',
     ];
 
+    public function setStatusAttribute(string $value): void
+    {
+        $statuses = [
+            'pending' => 'Pending',
+            'verified' => 'Verified',
+            'handling' => 'Handling',
+            'resolved' => 'Resolved',
+            'rejected' => 'Rejected',
+        ];
+
+        $normalized = strtolower(trim($value));
+        $this->attributes['status'] = $statuses[$normalized] ?? $value;
+    }
+
     protected function casts(): array
     {
         return [
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+            'water_depth_cm' => 'integer',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'deleted_at' => 'datetime',
@@ -289,4 +315,3 @@ class Report extends Model
         return $query;
     }
 }
-

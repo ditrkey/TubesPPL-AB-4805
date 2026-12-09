@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class InventoryItem extends Model
 {
@@ -16,12 +18,19 @@ class InventoryItem extends Model
         'updated_by',
     ];
 
-    public function inventory()
+    protected function casts(): array
+    {
+        return [
+            'jumlah' => 'integer',
+        ];
+    }
+
+    public function inventory(): BelongsTo
     {
         return $this->belongsTo(Inventory::class);
     }
 
-    public function usages()
+    public function usages(): HasMany
     {
         return $this->hasMany(InventoryUsage::class);
     }

@@ -80,7 +80,7 @@ class MapController extends Controller
                 'roads_closed' => count(array_filter($roads, fn ($r) => $r['status'] === 'ditutup')),
                 'roads_caution' => count(array_filter($roads, fn ($r) => in_array($r['status'], ['hati-hati', 'waspada'], true))),
                 'roads_safe' => count(array_filter($roads, fn ($r) => $r['status'] === 'aman')),
-                'active_assignments' => FieldAssignment::whereIn('status', ['pending', 'in progress'])->count(),
+                'active_assignments' => FieldAssignment::whereIn('status', ['pending', 'in progress', 'in_progress'])->count(),
             ],
         ]);
     }

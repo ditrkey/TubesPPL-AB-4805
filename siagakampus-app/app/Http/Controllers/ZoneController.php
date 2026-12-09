@@ -16,6 +16,15 @@ class ZoneController extends Controller
      */
     public function index(Request $request): View
     {
+        if ($request->routeIs('admin.zones.*')) {
+            $zones = Zone::query()
+                ->orderByRaw("FIELD(risk_level, 'tinggi', 'sedang', 'rendah')")
+                ->latest()
+                ->get();
+
+            return view('admin.zones', compact('zones'));
+        }
+
         $query = Zone::withBoundaryText()
             ->orderByRaw("FIELD(risk_level, 'tinggi', 'sedang', 'rendah')")
             ->orderByDesc('updated_at');
@@ -55,6 +64,24 @@ class ZoneController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if ($request->routeIs('admin.zones.*')) {
+            $validated = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'description' => ['nullable', 'string', 'max:2000'],
+                'risk_level' => ['required', 'in:rendah,sedang,tinggi'],
+            ]);
+
+            Zone::create([
+                'name' => $validated['name'],
+                'description' => $validated['description'] ?? '',
+                'risk_level' => $validated['risk_level'],
+            ]);
+
+            return redirect()
+                ->route('admin.zones.index')
+                ->with('success', 'Zona banjir "' . $validated['name'] . '" berhasil ditambahkan.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
@@ -127,15 +154,31 @@ class ZoneController extends Controller
     }
 
     /**
+     * Perbarui tingkat risiko zona banjir (Admin PBI-02).
+     */
+    public function updateRisk(Request $request, Zone $zone): RedirectResponse
+    {
+        $validated = $request->validate([
+            'risk_level' => ['required', 'in:rendah,sedang,tinggi'],
+        ]);
+
+        $zone->update(['risk_level' => $validated['risk_level']]);
+
+        return back()->with('success', 'Tingkat risiko zona "' . $zone->name . '" berhasil diperbarui.');
+    }
+
+    /**
      * Hapus (soft-delete) zona banjir.
      */
-    public function destroy(Zone $zone): RedirectResponse
+    public function destroy(Request $request, Zone $zone): RedirectResponse
     {
         $name = $zone->name;
         $zone->delete();
 
+        $redirectRoute = $request->routeIs('admin.zones.*') ? 'admin.zones.index' : 'zones.index';
+
         return redirect()
-            ->route('zones.index')
+            ->route($redirectRoute)
             ->with('success', 'Zona banjir "' . $name . '" berhasil dihapus dari peta aktif.');
     }
 

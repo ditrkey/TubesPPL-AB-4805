@@ -18,7 +18,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 gap-6">
                 <!-- Brand -->
-                <a href="{{ url('/') }}" class="flex items-center gap-3 shrink-0 group">
+                <a href="{{ route('beranda') }}" class="flex items-center gap-3 shrink-0 group">
                     <div class="w-9 h-9 rounded-md bg-slate-900 text-white flex items-center justify-center group-hover:bg-red-700 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
@@ -36,26 +36,37 @@
 
                 <!-- Clean Underline Navigation (No Button Style on Active) -->
                 <nav class="flex items-center h-16 gap-5 sm:gap-7 overflow-x-auto" aria-label="Navigasi Utama">
-                    <a href="{{ url('/') }}"
-                       class="inline-flex items-center gap-1.5 h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->is('/') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                    <a href="{{ route('beranda') }}"
+                       class="inline-flex items-center h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('beranda') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
                         <span>Beranda</span>
                     </a>
                     <a href="{{ route('map.index') }}"
-                       class="inline-flex items-center gap-1.5 h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('map.*') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                       class="inline-flex items-center h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('map.*') || request()->routeIs('map') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
                         <span>Peta &amp; Rute</span>
                     </a>
                     <a href="{{ route('zones.index') }}"
-                       class="inline-flex items-center gap-1.5 h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('zones.*') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                       class="inline-flex items-center h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('zones.*') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
                         <span>Zona Banjir</span>
                     </a>
                     <a href="{{ route('field-assignments.index') }}"
-                       class="inline-flex items-center gap-1.5 h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('field-assignments.*') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                       class="inline-flex items-center h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('field-assignments.*') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
                         <span>Tim Lapangan</span>
                     </a>
                     <a href="{{ route('flood-dashboard.index') }}"
-                       class="inline-flex items-center gap-1.5 h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('flood-dashboard.*') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                       class="inline-flex items-center h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('flood-dashboard.*') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
                         <span>Monitoring</span>
                     </a>
+                    @auth
+                        <a href="{{ auth()->user()->hasAnyRole(['admin', 'superadmin']) ? route('admin.dashboard') : route('dashboard') }}"
+                           class="inline-flex items-center h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-colors {{ request()->routeIs('dashboard', 'admin.*', 'superadmin.*') ? 'border-red-700 text-slate-950 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                            <span>Portal</span>
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                           class="inline-flex items-center h-full text-xs sm:text-[13px] whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 font-medium transition-colors">
+                            <span>Masuk</span>
+                        </a>
+                    @endauth
                 </nav>
             </div>
         </div>
@@ -63,6 +74,12 @@
 
     <!-- Main Content -->
     <main class="flex-1 @yield('main_class', 'max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8')">
+        @hasSection('header')
+            <div class="mb-6 pb-4 border-b border-slate-200">
+                <h1 class="text-xl font-bold text-slate-950 tracking-tight">@yield('header')</h1>
+            </div>
+        @endif
+
         @if (session('success'))
             <div class="mb-6 rounded-md border border-emerald-200 border-l-4 border-l-emerald-600 bg-white px-4 py-3 text-sm text-slate-800 flex items-center justify-between shadow-sm print:hidden">
                 <div class="flex items-center gap-2.5">
@@ -72,6 +89,19 @@
                     <span class="font-medium">{{ session('success') }}</span>
                 </div>
                 <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-800 font-semibold text-base leading-none px-1.5 py-0.5 rounded transition">&times;</button>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="mb-6 rounded-md border border-red-200 border-l-4 border-l-red-600 bg-white px-4 py-3 text-sm text-red-900 flex items-center justify-between shadow-sm print:hidden">
+                <span class="font-medium">{{ session('error') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-800 font-semibold text-base leading-none px-1.5 py-0.5 rounded transition">&times;</button>
+            </div>
+        @endif
+
+        @if (session('sos_sent'))
+            <div class="mb-6 rounded-md border border-red-700 bg-red-700 text-white px-4 py-3 text-sm font-semibold shadow-sm print:hidden">
+                {{ session('sos_sent') }}
             </div>
         @endif
 
@@ -97,7 +127,7 @@
         @yield('content')
     </main>
 
-    @unless (request()->routeIs('map.*'))
+    @unless (request()->routeIs('map.*', 'map'))
         <footer class="border-t border-slate-200 bg-white mt-12 print:hidden">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
                 <div>

@@ -11,16 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('field_assignments', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained('users');
-        $table->foreignId('report_id')->nullable()->constrained('reports');
-        $table->foreignId('sos_alert_id')->nullable()->constrained('sos_alerts');
-        $table->foreignId('inventory_id')->constrained('inventories');
-        $table->text('instruction');
-        $table->enum('status', ['pending', 'in progress', 'completed']);
-        $table->timestamps();
-    });
+        Schema::create('field_assignments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('report_id')->nullable()->constrained('reports');
+            $table->foreignId('sos_alert_id')->nullable()->constrained('sos_alerts');
+            $table->foreignId('inventory_id')->nullable()->constrained('inventory_locations')->nullOnDelete();
+            $table->text('instruction');
+            $table->enum('status', ['pending', 'in progress', 'in_progress', 'completed'])->default('pending');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('field_assignments');
     }
 };

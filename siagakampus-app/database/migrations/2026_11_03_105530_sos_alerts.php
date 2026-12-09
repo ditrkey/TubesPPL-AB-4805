@@ -11,13 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('sos_alerts', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained('users');
-        $table->geometry('location'); // Spatial type
-        $table->enum('status', ['active', 'dispatched', 'handled']);
-        $table->timestamps(); 
-    });
+        Schema::create('sos_alerts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained('users');
+            if (in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                $table->geometry('location', subtype: 'point')->nullable();
+            } else {
+                $table->text('location')->nullable();
+            }
+            $table->decimal('latitude', 10, 7);
+            $table->decimal('longitude', 10, 7);
+            $table->enum('status', ['active', 'dispatched', 'handled', 'pending'])->default('active');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -25,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('sos_alerts');
     }
 };

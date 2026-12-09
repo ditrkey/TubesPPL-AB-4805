@@ -11,15 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('zones', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->text('description');
-        $table->enum('risk_level', ['rendah', 'sedang', 'tinggi']);
-        $table->geometry('boundary'); // Spatial type
-        $table->timestamps();
-        $table->softDeletes();
-    });
+        Schema::create('zones', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->text('description');
+            $table->enum('risk_level', ['rendah', 'sedang', 'tinggi'])->default('rendah');
+            if (in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                $table->geometry('boundary')->nullable();
+            } else {
+                $table->text('boundary')->nullable();
+            }
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     /**
@@ -27,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('zones');
     }
 };
